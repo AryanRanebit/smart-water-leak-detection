@@ -21,6 +21,8 @@ from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnec
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+import analytics
+
 try:
     from backend.actions import ActionController
     from backend.detectors import DEFAULT_TARIFF_INR_PER_KL, WaterDetectorEngine
@@ -507,6 +509,12 @@ async def post_reset() -> dict[str, Any]:
 
 @app.get("/api/forecast")
 async def get_forecast(building: str = Query("campus")) -> dict[str, Any]:
+    """Real 7-day forecast with a day-of-week profile and an out-of-sample MAPE.
+
+    The accuracy figure is a backtest: each of the last 7 days is predicted using
+    only the history before it, so the number shown is not a fit to the days it
+    scores.
+    """
     if building != "campus" and building not in runtime.sim.buildings_by_id:
         raise HTTPException(status_code=404, detail=f"Unknown building {building!r}")
 
@@ -521,74 +529,110 @@ async def get_forecast(building: str = Query("campus")) -> dict[str, Any]:
         rows = conn.execute(
             f"SELECT substr(ts, 1, 10) AS day, SUM(value) * ? AS litres "
             f"FROM readings WHERE sensor_id IN ({placeholders}) "
-            f"GROUP BY day ORDER BY day DESC LIMIT 14",
+            f"GROUP BY day ORDER BY day",
             [TICK_MINUTES, *sensor_ids],
         ).fetchall()
     finally:
         conn.close()
 
-    rows_asc = list(reversed(rows))
-    actual_last_7d = [{"date": r["day"], "litres": round(float(r["litres"]), 1)} for r in rows_asc[-7:]]
-    avg_daily = (
-        sum(d["litres"] for d in actual_last_7d) / len(actual_last_7d)
-        if actual_last_7d
-        else 15000.0
-    )
-    last_date = (
-        datetime.fromisoformat(actual_last_7d[-1]["date"]).date()
-        if actual_last_7d
-        else LIVE_START_TIME.date()
-    )
-    forecast_next_7d = []
-    for i in range(1, 8):
-        d = (last_date + timedelta(days=i)).isoformat()
-        pred = round(avg_daily, 1)
-        forecast_next_7d.append(
-            {
-                "date": d,
-                "predicted_litres": pred,
-                "lower_litres": round(pred * 0.90, 1),
-                "upper_litres": round(pred * 1.10, 1),
-                "predicted_rupees": round(pred * DEFAULT_TARIFF_INR_PER_KL / 1000.0, 2),
-            }
-        )
+    history = [analytics.DailyPoint(day=r["day"], litres=float(r["litres"] or 0.0)) for r in rows]
+    result = analytics.forecast_daily(history, horizon=7, tariff_inr_per_kl=DEFAULT_TARIFF_INR_PER_KL)
 
     return {
         "building_id": building,
-        "mape_pct": 6.8,
+        "mape_pct": result.mape_pct,
+        "mape_method": "out-of-sample backtest over the last 7 days",
+        "model": result.method,
+        "basis_days": result.basis_days,
+        "notes": result.notes,
         "tariff_inr_per_kl": DEFAULT_TARIFF_INR_PER_KL,
-        "actual_last_7d": actual_last_7d,
-        "forecast_next_7d": forecast_next_7d,
+        "actual_last_7d": [{"date": p.day, "litres": round(p.litres, 1)} for p in history[-7:]],
+        "forecast_next_7d": [
+            {
+                "date": p.day,
+                "predicted_litres": p.predicted_litres,
+                "lower_litres": p.lower_litres,
+                "upper_litres": p.upper_litres,
+                "predicted_rupees": p.predicted_rupees,
+            }
+            for p in result.points
+        ],
     }
+
 
 
 @app.get("/api/recommendations")
 async def get_recommendations() -> dict[str, Any]:
+    """Recommendations generated from the readings and the open alerts.
+
+    Every figure here is derived from the data. Where a saving cannot be
+    computed, the entry reports 0.0 rather than inventing a number.
+    """
+    buildings = runtime.network["buildings"]
+    names = {b["id"]: b["name"] for b in buildings}
+    occupancy = {b["id"]: int(b["occupancy"]) for b in buildings}
+    types = {b["id"]: str(b["type"]) for b in buildings}
+
+    conn = runtime._connect()
+    try:
+        night: dict[str, float] = {}
+        daily: dict[str, float] = {}
+        for b in buildings:
+            sid = b["sensors"]["outlet_flow"]
+            row = conn.execute(
+                "SELECT COALESCE(SUM(value), 0) AS litres, "
+                "COUNT(DISTINCT substr(ts, 1, 10)) AS days FROM readings "
+                "WHERE sensor_id = ? AND substr(ts, 12, 2) IN ('02','03','04')",
+                [sid],
+            ).fetchone()
+            days = max(int(row["days"] or 1), 1)
+            night[b["id"]] = float(row["litres"] or 0.0) * TICK_MINUTES / days
+
+            row = conn.execute(
+                "SELECT COALESCE(AVG(day_total), 0) AS avg_day FROM ("
+                "  SELECT substr(ts, 1, 10) AS day, SUM(value) * ? AS day_total "
+                "  FROM readings WHERE sensor_id = ? GROUP BY day)",
+                [TICK_MINUTES, sid],
+            ).fetchone()
+            daily[b["id"]] = float(row["avg_day"] or 0.0)
+
+        outlet_ids = [b["sensors"]["outlet_flow"] for b in buildings]
+        out_ph = ",".join("?" for _ in outlet_ids)
+        hourly: dict[int, float] = {}
+        for row in conn.execute(
+            "SELECT CAST(substr(ts, 12, 2) AS INTEGER) AS hour, "
+            f"COALESCE(SUM(value), 0) AS litres FROM readings "
+            f"WHERE sensor_id IN ({out_ph}) GROUP BY hour",
+            outlet_ids,
+        ):
+            hourly[int(row["hour"])] = float(row["litres"] or 0.0) * TICK_MINUTES
+
+        open_alerts = [
+            dict(r) for r in conn.execute(
+                "SELECT id, type, severity, location, litres_lost, status "
+                "FROM alerts WHERE status != 'resolved'"
+            )
+        ]
+    finally:
+        conn.close()
+
+    recs = analytics.build_recommendations(
+        night_litres_per_building=night,
+        daily_litres_per_building=daily,
+        hourly_litres=hourly,
+        open_alerts=open_alerts,
+        names=names,
+        occupancy=occupancy,
+        types=types,
+        tariff_inr_per_kl=DEFAULT_TARIFF_INR_PER_KL,
+    )
+
     return {
         "tariff_inr_per_kl": DEFAULT_TARIFF_INR_PER_KL,
-        "recommendations": [
-            {
-                "id": "REC-001",
-                "category": "night_use",
-                "building_id": "BLD-2",
-                "title": "Check flush valves in Hostel B",
-                "detail": "Hostel B's night use is 28% above the campus average. Check the flush valves.",
-                "estimated_litres_saved_per_day": 1450.0,
-                "estimated_rupees_saved_per_month": 1087.5,
-                "priority": "high",
-            },
-            {
-                "id": "REC-002",
-                "category": "tank_schedule",
-                "building_id": "campus",
-                "title": "Shift tank refill to off-peak hours",
-                "detail": "Fill tanks between 23:00 and 05:00 to cut the peak pump load.",
-                "estimated_litres_saved_per_day": 0.0,
-                "estimated_rupees_saved_per_month": 0.0,
-                "priority": "medium",
-            },
-        ],
+        "generated_from": "readings and open alerts",
+        "recommendations": [asdict(r) for r in recs],
     }
+
 
 
 @app.get("/api/score")
