@@ -1,0 +1,88 @@
+---
+name: ps03-water-network
+description: Builds and extends the PS03 Smart Water Management and Leakage Detection app - a Next.js dashboard over a simulated multi-building water network with leak, burst and tank-overflow detection. Use when adding detection rules, API routes, simulator changes, dashboard components or charts for this project.
+---
+
+# PS03 water network
+
+## Goal
+
+A single-page operator dashboard over a simulated multi-building water network. It shows live flow and tank level per building, detects leaks, bursts and tank overflow from the meter data, raises alerts with a plain-language reason, forecasts demand, and recommends what to fix.
+
+The problem statement is explicit that **no physical sensors are required**. Everything is simulated. Do not add hardware code, serial ports, Arduino, MQTT brokers or device pairing.
+
+## Stack - fixed, do not substitute
+
+- Next.js (App Router) + TypeScript strict
+- Tailwind CSS + shadcn/ui components
+- Charts: Recharts (already in the repo)
+- Database: **SQLite via better-sqlite3**, one file at `data/water.db`
+- No Supabase, no external API, no cloud service
+
+Rationale: the demo must survive the venue wifi dying. If a task seems to need a network call, it does not.
+
+## Layout
+
+```
+app/page.tsx                 dashboard
+app/api/buildings/route.ts   list buildings + latest reading
+app/api/readings/route.ts    time series, ?building=BLD-C&hours=24
+app/api/alerts/route.ts      alerts, newest first
+app/api/forecast/route.ts    7-day demand per building
+app/api/inject/route.ts      POST, inject a fault and return the new alerts
+lib/db.ts                    SQLite connection + query helpers
+lib/detector.ts              the detection rules (below)
+lib/forecast.ts              weekday/hour profile forecast
+lib/recommendations.ts       alert -> plain-language advice
+components/                  BuildingCard, FlowChart, TankChart, AlertFeed, AlertDetail, InjectFaultButton
+data/water.db                seeded database, committed
+```
+
+## Detection rules - the heart of the project
+
+For every hour, compare the reading with the **median of the same hour on each of the previous 7 days**. This removes the daily and weekly rhythm. Then:
+
+| Type | Rule |
+|---|---|
+| `LEAK` | Between 01:00 and 05:00, flow more than 25% of the building's base demand above the 7-day norm, for 3 or more consecutive hours |
+| `BURST` | Flow more than 2x base demand above the 7-day norm, at any hour |
+| `TANK_OVERFLOW` | Tank level at 99% or above for 2 or more consecutive hours |
+
+`base demand` for a building = `occupancy * 0.9` litres/hour.
+
+Minimum night flow is the method real water utilities use: at night legitimate demand is near zero, so any sustained draw is water leaving the system. Keep this rule. Do not replace it with a black-box model - it is explainable in a viva, and that is worth more than two points of accuracy.
+
+Every alert must carry: `building_id`, `building_name`, `start`, `hours`, `type`, `severity`, `detail`. The `detail` is one sentence a non-engineer can act on, e.g. "Overnight draw 95 L/h above the 7-day norm for 5h - water leaving the system while nobody uses it".
+
+## Data model
+
+```
+buildings(id, name, occupancy, tank_litres, kind)
+readings(id, building_id, ts, flow_lph, tank_level_pct, hour, weekday)
+alerts(id, building_id, start_ts, hours, type, severity, detail)
+```
+
+`readings` holds 30 days x 24 hours x 6 buildings = 4320 rows. Seed it once from the Python simulator's CSV; do not regenerate on every request.
+
+## Conventions
+
+- Server components by default; `"use client"` only where state or an event handler is needed.
+- All API routes return `{ ok: true, data }` or `{ ok: false, error }`. Never throw a raw error to the client.
+- Numbers on screen: flow to 1 decimal, litres to 0 decimals with thousands separators.
+- Severity colours: `critical` red, `high` orange, `medium` amber, `low` slate.
+- No emoji in the UI. Use `lucide-react` icons.
+- Every component that fetches gets a loading skeleton and an empty state.
+
+## Constraints
+
+- Do not add dependencies that need a network at runtime (no Supabase, no Firebase, no hosted DB).
+- Do not remove the detector rules to make a test pass.
+- Do not invent numbers in the UI. Every figure comes from the database.
+- Do not add authentication. There is one operator and the demo is 5 minutes long.
+- Do not rewrite the whole app in one change. Small, working increments.
+
+## Definition of done for any change
+
+1. `npm run build` passes with no TypeScript errors.
+2. The dashboard loads at `localhost:3000` and shows real data.
+3. If detection logic changed, run the scoring script and report caught / missed / false positives against the planted faults.
