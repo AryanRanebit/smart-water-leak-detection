@@ -10,10 +10,10 @@ export function Button({
 }) {
   const styles =
     variant === "primary"
-      ? "bg-[#0A2233] text-[#F6EFE4] hover:bg-[#273142]"
+      ? "bg-[#8FD0E8] text-[#06121A] hover:bg-[#BFE6F5]"
       : variant === "danger"
-        ? "bg-[#D95338] text-white hover:bg-[#BE422A]"
-        : "bg-transparent text-[#0A2233] border border-[#0A2233]/20 hover:bg-[#0A2233]/6";
+        ? "bg-[#FF6B5A] text-white hover:bg-[#BE422A]"
+        : "bg-transparent text-[#E8F2F8] border border-[#E8F2F8]/20 hover:bg-[#E8F2F8]/6";
 
   return (
     <button
