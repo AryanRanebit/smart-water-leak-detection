@@ -9,6 +9,7 @@ import { AlertFeed } from "./AlertFeed";
 import { BuildingCard } from "./BuildingCard";
 import { ForecastCard } from "./ForecastCard";
 import { HistoryCharts } from "./HistoryCharts";
+import { WaterBalanceCard } from "./WaterBalanceCard";
 
 const network = rawNetwork as NetworkConfig;
 const fixtureFrame = rawLiveFrame as LiveFrame;
@@ -167,12 +168,15 @@ export function DashboardShell({
           )}
         </div>
 
-        <div className="h-full min-h-0">
+        <div className="flex h-full min-h-0 flex-col gap-4">
+          <div className="min-h-0 flex-1">
           <AlertFeed
             alerts={alerts}
             selectedAlertId={selectedAlert?.id ?? null}
             onSelectAlert={(a) => setSelectedAlert(a)}
           />
+          </div>
+          <WaterBalanceCard frame={frame} />
         </div>
       </div>
     </div>
