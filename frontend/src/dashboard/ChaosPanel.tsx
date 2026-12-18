@@ -209,11 +209,11 @@ export function ChaosPanel() {
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t border-[#0A2233]/12 bg-[#E2EDF4] px-4 py-2.5">
+    <div className="flex flex-col gap-2 border-t border-[#E8F2F8]/12 bg-[#0B1F2E] px-4 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: 6 Fault Injection Buttons */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[10px] font-bold uppercase tracking-wider text-[#0A2233]/60">
+          <span className="mr-1 text-[10px] font-bold uppercase tracking-wider text-[#E8F2F8]/60">
             Chaos Panel
           </span>
           {FAULT_PRESETS.map((preset) => {
@@ -227,8 +227,8 @@ export function ChaosPanel() {
                 onClick={() => openFaultForm(preset)}
                 className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
                   isOpen
-                    ? "border-[#D95338] bg-[#D95338] text-white"
-                    : "border-[#0A2233]/18 bg-[#FFFFFF] text-[#0A2233] hover:bg-white"
+                    ? "border-[#FF6B5A] bg-[#FF6B5A] text-white"
+                    : "border-[#E8F2F8]/18 bg-[#10293A] text-[#E8F2F8] hover:bg-[#E8F2F8]/[0.10]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -240,8 +240,8 @@ export function ChaosPanel() {
 
         {/* Right: Clock Controls (1x, 12x, 60x, Pause, Jump to 02:00, Reset) */}
         <div className="flex items-center gap-1.5">
-          <div className="flex items-center gap-0.5 rounded-md border border-[#0A2233]/15 bg-[#FFFFFF] p-0.5">
-            <Clock className="mx-1.5 h-3.5 w-3.5 text-[#0A2233]/60" />
+          <div className="flex items-center gap-0.5 rounded-md border border-[#E8F2F8]/15 bg-[#10293A] p-0.5">
+            <Clock className="mx-1.5 h-3.5 w-3.5 text-[#E8F2F8]/60" />
             {([1, 12, 60] as const).map((s) => (
               <button
                 key={s}
@@ -250,8 +250,8 @@ export function ChaosPanel() {
                 onClick={() => void postSim({ speed: s })}
                 className={`rounded px-2 py-0.5 font-mono text-xs font-bold cursor-pointer ${
                   speed === s
-                    ? "bg-[#0A2233] text-[#E6F4FA]"
-                    : "text-[#0A2233]/70 hover:bg-[#0A2233]/10"
+                    ? "bg-[#2BB3C9] text-[#06121A]"
+                    : "text-[#E8F2F8]/70 hover:bg-[#E8F2F8]/10"
                 }`}
               >
                 {s}x
@@ -263,9 +263,9 @@ export function ChaosPanel() {
             type="button"
             disabled={busy}
             onClick={() => void postSim({ paused: !paused })}
-            className="inline-flex items-center gap-1 rounded-md border border-[#0A2233]/18 bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#0A2233] hover:bg-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-md border border-[#E8F2F8]/18 bg-[#10293A] px-2.5 py-1 text-xs font-semibold text-[#E8F2F8] hover:bg-[#E8F2F8]/[0.10] cursor-pointer disabled:opacity-50"
           >
-            {paused ? <Play className="h-3.5 w-3.5 text-[#0B7C8C]" /> : <Pause className="h-3.5 w-3.5" />}
+            {paused ? <Play className="h-3.5 w-3.5 text-[#2BB3C9]" /> : <Pause className="h-3.5 w-3.5" />}
             <span>{paused ? "Resume" : "Pause"}</span>
           </button>
 
@@ -283,7 +283,7 @@ export function ChaosPanel() {
             type="button"
             disabled={busy}
             onClick={() => void handleReset()}
-            className="inline-flex items-center gap-1 rounded-md border border-[#D95338]/40 bg-[#D95338]/12 px-2.5 py-1 text-xs font-bold text-[#B4341C] hover:bg-[#D95338] hover:text-white cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-md border border-[#FF6B5A]/40 bg-[#FF6B5A]/12 px-2.5 py-1 text-xs font-bold text-[#FF8A78] hover:bg-[#FF6B5A] hover:text-white cursor-pointer disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -293,17 +293,17 @@ export function ChaosPanel() {
 
       {/* Inline Fault Configuration Form + Active Fault Chips */}
       {(selectedPreset !== null || activeFaults.length > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0A2233]/10 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8F2F8]/10 pt-2">
           {selectedPreset ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#D95338]/30 bg-[#FFFFFF] px-3 py-1.5 text-xs">
-              <strong className="text-[#B4341C]">{selectedPreset.label}:</strong>
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#FF6B5A]/30 bg-[#10293A] px-3 py-1.5 text-xs">
+              <strong className="text-[#FF8A78]">{selectedPreset.label}:</strong>
 
               <label className="flex items-center gap-1">
-                <span className="text-[#0A2233]/65">Target</span>
+                <span className="text-[#E8F2F8]/65">Target</span>
                 <select
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  className="rounded border border-[#0A2233]/20 bg-white px-2 py-0.5 font-mono text-xs"
+                  className="rounded border border-[#E8F2F8]/20 bg-[#0A1B27] px-2 py-0.5 font-mono text-xs"
                 >
                   {selectedPreset.targets.map((t) => (
                     <option key={t} value={t}>
@@ -314,12 +314,12 @@ export function ChaosPanel() {
               </label>
 
               <label className="flex items-center gap-1">
-                <span className="text-[#0A2233]/65">{selectedPreset.magLabel}</span>
+                <span className="text-[#E8F2F8]/65">{selectedPreset.magLabel}</span>
                 {selectedPreset.type === "sensor_fault" ? (
                   <select
                     value={magnitude}
                     onChange={(e) => setMagnitude(e.target.value)}
-                    className="rounded border border-[#0A2233]/20 bg-white px-2 py-0.5 font-mono text-xs"
+                    className="rounded border border-[#E8F2F8]/20 bg-[#0A1B27] px-2 py-0.5 font-mono text-xs"
                   >
                     <option value="flatline">flatline</option>
                     <option value="spike">spike</option>
@@ -332,20 +332,20 @@ export function ChaosPanel() {
                     max={selectedPreset.type === "supply_cut" ? 100 : 120}
                     value={magnitude}
                     onChange={(e) => setMagnitude(e.target.value)}
-                    className="w-16 rounded border border-[#0A2233]/20 bg-white px-2 py-0.5 font-mono text-xs"
+                    className="w-16 rounded border border-[#E8F2F8]/20 bg-[#0A1B27] px-2 py-0.5 font-mono text-xs"
                   />
                 )}
               </label>
 
               <label className="flex items-center gap-1">
-                <span className="text-[#0A2233]/65">Ticks</span>
+                <span className="text-[#E8F2F8]/65">Ticks</span>
                 <input
                   type="number"
                   min={1}
                   max={100}
                   value={duration}
                   onChange={(e) => setDuration(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-14 rounded border border-[#0A2233]/20 bg-white px-2 py-0.5 font-mono text-xs"
+                  className="w-14 rounded border border-[#E8F2F8]/20 bg-[#0A1B27] px-2 py-0.5 font-mono text-xs"
                 />
               </label>
 
@@ -353,7 +353,7 @@ export function ChaosPanel() {
                 type="button"
                 disabled={busy}
                 onClick={() => void handleInjectSubmit()}
-                className="rounded-md bg-[#D95338] px-3 py-1 font-bold text-white hover:bg-[#B4341C] cursor-pointer disabled:opacity-50"
+                className="rounded-md bg-[#FF6B5A] px-3 py-1 font-bold text-white hover:bg-[#FF8A78] cursor-pointer disabled:opacity-50"
               >
                 Inject Fault
               </button>
@@ -364,7 +364,7 @@ export function ChaosPanel() {
 
           {activeFaults.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0A2233]/55">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#E8F2F8]/55">
                 Active Faults:
               </span>
               {activeFaults.map((f) => (
@@ -374,7 +374,7 @@ export function ChaosPanel() {
                   disabled={busy}
                   onClick={() => void handleRemoveFault(f.id)}
                   title="Click to clear fault"
-                  className="inline-flex items-center gap-1 rounded-full border border-[#D95338]/35 bg-[#D95338]/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#B4341C] hover:bg-[#D95338] hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#FF6B5A]/35 bg-[#FF6B5A]/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FF8A78] hover:bg-[#FF6B5A] hover:text-white cursor-pointer"
                 >
                   <span>
                     {f.type} · {f.target} ({f.magnitude})

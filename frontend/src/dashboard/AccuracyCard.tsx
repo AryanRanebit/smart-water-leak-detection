@@ -74,12 +74,12 @@ export function AccuracyCard() {
 
   return (
     <Card className="flex h-full min-h-0 flex-col overflow-hidden">
-      <CardHeader className="border-b border-[#0A2233]/10 pb-2.5">
+      <CardHeader className="border-b border-[#E8F2F8]/10 pb-2.5">
         <div className="flex items-center gap-2">
-          <Award className="h-4 w-4 text-[#C9821E]" />
+          <Award className="h-4 w-4 text-[#F0B53A]" />
           <div>
-            <h3 className="text-sm font-bold text-[#0A2233]">Detector Accuracy Proof</h3>
-            <p className="text-[11px] text-[#0A2233]/55">
+            <h3 className="text-sm font-bold text-[#E8F2F8]">Detector Accuracy Proof</h3>
+            <p className="text-[11px] text-[#E8F2F8]/55">
               {score.scenarios} simulated 7-day scenarios · Rule-based vs Naive threshold
             </p>
           </div>
@@ -89,47 +89,47 @@ export function AccuracyCard() {
 
       <CardContent className="flex flex-1 min-h-0 flex-col justify-between gap-3 pt-3">
         <div className="grid grid-cols-4 gap-2">
-          <div className="rounded-lg bg-[#0B7C8C]/10 px-2.5 py-2 border border-[#0B7C8C]/25">
-            <div className="text-[10px] font-semibold uppercase text-[#085F6B]">Precision</div>
-            <div className="font-mono text-base font-bold tabular-nums text-[#0A2233]">
+          <div className="rounded-lg bg-[#2BB3C9]/10 px-2.5 py-2 border border-[#2BB3C9]/25">
+            <div className="text-[10px] font-semibold uppercase text-[#37C6DE]">Precision</div>
+            <div className="font-mono text-base font-bold tabular-nums text-[#E8F2F8]">
               {(score.overall.precision * 100).toFixed(1)}%
             </div>
-            <div className="font-mono text-[10px] text-[#0A2233]/55">
+            <div className="font-mono text-[10px] text-[#E8F2F8]/55">
               Naive {(score.baseline_naive.overall.precision * 100).toFixed(1)}%
             </div>
           </div>
-          <div className="rounded-lg bg-[#0B7C8C]/10 px-2.5 py-2 border border-[#0B7C8C]/25">
-            <div className="text-[10px] font-semibold uppercase text-[#085F6B]">Recall</div>
-            <div className="font-mono text-base font-bold tabular-nums text-[#0A2233]">
+          <div className="rounded-lg bg-[#2BB3C9]/10 px-2.5 py-2 border border-[#2BB3C9]/25">
+            <div className="text-[10px] font-semibold uppercase text-[#37C6DE]">Recall</div>
+            <div className="font-mono text-base font-bold tabular-nums text-[#E8F2F8]">
               {(score.overall.recall * 100).toFixed(1)}%
             </div>
-            <div className="font-mono text-[10px] text-[#0A2233]/55">
+            <div className="font-mono text-[10px] text-[#E8F2F8]/55">
               Naive {(score.baseline_naive.overall.recall * 100).toFixed(1)}%
             </div>
           </div>
-          <div className="rounded-lg bg-[#0A2233]/[0.04] px-2.5 py-2 border border-[#0A2233]/10">
-            <div className="text-[10px] font-semibold uppercase text-[#0A2233]/60">Mean TTD</div>
-            <div className="font-mono text-base font-bold tabular-nums text-[#0A2233]">
+          <div className="rounded-lg bg-[#E8F2F8]/[0.04] px-2.5 py-2 border border-[#E8F2F8]/10">
+            <div className="text-[10px] font-semibold uppercase text-[#E8F2F8]/60">Mean TTD</div>
+            <div className="font-mono text-base font-bold tabular-nums text-[#E8F2F8]">
               {score.overall.mean_ttd_minutes.toFixed(1)}m
             </div>
-            <div className="font-mono text-[10px] text-[#0A2233]/55">
+            <div className="font-mono text-[10px] text-[#E8F2F8]/55">
               Naive {score.baseline_naive.overall.mean_ttd_minutes.toFixed(1)}m
             </div>
           </div>
-          <div className="rounded-lg bg-[#0A2233]/[0.04] px-2.5 py-2 border border-[#0A2233]/10">
-            <div className="text-[10px] font-semibold uppercase text-[#0A2233]/60">Overall F1</div>
-            <div className="font-mono text-base font-bold tabular-nums text-[#0B7C8C]">
+          <div className="rounded-lg bg-[#E8F2F8]/[0.04] px-2.5 py-2 border border-[#E8F2F8]/10">
+            <div className="text-[10px] font-semibold uppercase text-[#E8F2F8]/60">Overall F1</div>
+            <div className="font-mono text-base font-bold tabular-nums text-[#2BB3C9]">
               {score.overall.f1.toFixed(3)}
             </div>
-            <div className="font-mono text-[10px] text-[#D95338]">
+            <div className="font-mono text-[10px] text-[#FF6B5A]">
               Naive {score.baseline_naive.overall.f1.toFixed(3)}
             </div>
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto rounded-lg border border-[#0A2233]/10 bg-white/75">
+        <div className="flex-1 min-h-0 overflow-y-auto rounded-lg border border-[#E8F2F8]/10 bg-[#E8F2F8]/[0.045]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#0A2233]/10 bg-[#D3E5EF]/60 text-[10px] uppercase tracking-wider text-[#0A2233]/65">
+            <thead className="border-b border-[#E8F2F8]/10 bg-[#0E2433]/60 text-[10px] uppercase tracking-wider text-[#E8F2F8]/65">
               <tr>
                 <th className="px-3 py-2">Fault Type</th>
                 <th className="px-2 py-2 text-right">Precision</th>
@@ -139,20 +139,20 @@ export function AccuracyCard() {
                 <th className="px-3 py-2 text-right">TTD</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#0A2233]/8 font-mono tabular-nums">
+            <tbody className="divide-y divide-[#E8F2F8]/8 font-mono tabular-nums">
               {score.by_fault_type.map((row) => {
                 const naive = naiveByType.get(row.fault_type ?? "");
                 return (
                   <tr key={row.fault_type}>
-                    <td className="px-3 py-1.5 font-sans font-semibold text-[#0A2233]">
+                    <td className="px-3 py-1.5 font-sans font-semibold text-[#E8F2F8]">
                       {row.fault_type}
                     </td>
                     <td className="px-2 py-1.5 text-right">{row.precision.toFixed(3)}</td>
                     <td className="px-2 py-1.5 text-right">{row.recall.toFixed(3)}</td>
-                    <td className="px-2 py-1.5 text-right font-bold text-[#085F6B]">
+                    <td className="px-2 py-1.5 text-right font-bold text-[#37C6DE]">
                       {row.f1.toFixed(3)}
                     </td>
-                    <td className="px-2 py-1.5 text-right text-[#0A2233]/55">
+                    <td className="px-2 py-1.5 text-right text-[#E8F2F8]/55">
                       {naive ? naive.f1.toFixed(3) : "—"}
                     </td>
                     <td className="px-3 py-1.5 text-right">{row.mean_ttd_minutes.toFixed(1)}m</td>

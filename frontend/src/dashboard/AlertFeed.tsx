@@ -15,8 +15,8 @@ function severityTone(severity: string): BadgeTone {
 
 function SeverityIcon({ severity }: { severity: string }) {
   const s = severity.toLowerCase();
-  if (s === "critical") return <AlertOctagon className="h-4 w-4 shrink-0 text-[#D95338]" />;
-  if (s === "high" || s === "medium") return <AlertTriangle className="h-4 w-4 shrink-0 text-[#C9821E]" />;
+  if (s === "critical") return <AlertOctagon className="h-4 w-4 shrink-0 text-[#FF6B5A]" />;
+  if (s === "high" || s === "medium") return <AlertTriangle className="h-4 w-4 shrink-0 text-[#F0B53A]" />;
   return <Info className="h-4 w-4 shrink-0 text-[#2C6EB5]" />;
 }
 
@@ -45,12 +45,12 @@ function LiveRupeeCounter({ alert }: { alert: AlertItem }) {
     <div className="text-right">
       <div
         className={`font-mono text-sm font-bold tabular-nums ${
-          alert.status === "open" ? "text-[#D95338]" : "text-[#0A2233]"
+          alert.status === "open" ? "text-[#FF6B5A]" : "text-[#E8F2F8]"
         }`}
       >
         ₹{total.toFixed(2)}
       </div>
-      <div className="text-[10px] font-mono tabular-nums text-[#0A2233]/55">
+      <div className="text-[10px] font-mono tabular-nums text-[#E8F2F8]/55">
         {alert.litres_lost.toFixed(0)} L lost
       </div>
     </div>
@@ -70,10 +70,10 @@ export function AlertFeed({
 
   return (
     <Card className="flex h-full min-h-0 flex-col overflow-hidden">
-      <CardHeader className="border-b border-[#0A2233]/10 pb-3">
+      <CardHeader className="border-b border-[#E8F2F8]/10 pb-3">
         <div>
-          <h2 className="text-sm font-bold tracking-tight text-[#0A2233]">Live Alert Feed</h2>
-          <p className="text-[11px] text-[#0A2233]/55">
+          <h2 className="text-sm font-bold tracking-tight text-[#E8F2F8]">Live Alert Feed</h2>
+          <p className="text-[11px] text-[#E8F2F8]/55">
             Newest first · ₹25/kL tariff
           </p>
         </div>
@@ -84,8 +84,8 @@ export function AlertFeed({
 
       <CardContent className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
         {sorted.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[#0A2233]/55">
-            <ShieldCheck className="h-8 w-8 text-[#0B7C8C]" />
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[#E8F2F8]/55">
+            <ShieldCheck className="h-8 w-8 text-[#2BB3C9]" />
             <p className="text-xs font-medium">All campus lines normal. No active alerts.</p>
           </div>
         ) : (
@@ -98,27 +98,27 @@ export function AlertFeed({
                 onClick={() => onSelectAlert?.(alert)}
                 className={`w-full rounded-lg border p-3 text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? "border-[#0A2233] bg-[#0A2233]/[0.06]"
-                    : "border-[#0A2233]/10 bg-white/75 hover:bg-white"
+                    ? "border-[#FF6B5A]/40 bg-[#FF6B5A]/[0.07]"
+                    : "border-[#E8F2F8]/10 bg-[#E8F2F8]/[0.045] hover:bg-[#E8F2F8]/[0.10]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <SeverityIcon severity={alert.severity} />
                     <Badge tone={severityTone(alert.severity)}>{alert.severity}</Badge>
-                    <span className="truncate text-xs font-bold text-[#0A2233]">
+                    <span className="truncate text-xs font-bold text-[#E8F2F8]">
                       {alert.type} · {alert.location}
                     </span>
                   </div>
                   <LiveRupeeCounter alert={alert} />
                 </div>
 
-                <p className="mt-1.5 text-xs leading-snug text-[#0A2233]/80">
+                <p className="mt-1.5 text-xs leading-snug text-[#E8F2F8]/80">
                   {alert.explanation}
                 </p>
 
                 <div className="mt-2 flex items-center justify-between gap-2 text-[10px]">
-                  <span className="font-mono text-[#0A2233]/55">
+                  <span className="font-mono text-[#E8F2F8]/55">
                     {alert.start} · {alert.duration}m
                   </span>
                   {alert.action_taken ? (

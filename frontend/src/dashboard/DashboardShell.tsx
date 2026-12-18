@@ -36,60 +36,60 @@ export function DashboardShell({
   const z2 = frame.sensors["Z2"]?.value ?? 0;
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#E6F0F6]">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#081A26]">
       {/* Campus Summary Strip + Dashboard Sub-tabs */}
-      <div className="flex items-center justify-between gap-3 border-b border-[#0A2233]/10 bg-[#D3E5EF] px-4 py-2">
+      <div className="flex items-center justify-between gap-3 border-b border-[#E8F2F8]/10 bg-[#0E2433] px-4 py-2">
         <div className="grid flex-1 grid-cols-4 gap-2.5">
-          <div className="flex items-center gap-2 rounded-lg border border-[#0A2233]/10 bg-[#FFFFFF] px-3 py-1.5">
-            <Waves className="h-4 w-4 text-[#0B7C8C]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Waves className="h-4 w-4 text-[#2BB3C9]" />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0A2233]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Main Trunk (M0)
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-[#0A2233]">
+              <div className="font-mono text-xs font-bold tabular-nums text-[#E8F2F8]">
                 {m0.toFixed(1)} L/min · {m0Press.toFixed(2)} bar
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-[#0A2233]/10 bg-[#FFFFFF] px-3 py-1.5">
-            <Droplet className="h-4 w-4 text-[#2C7BE5]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Droplet className="h-4 w-4 text-[#4FA8FF]" />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0A2233]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Zone A / Zone B
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-[#0A2233]">
+              <div className="font-mono text-xs font-bold tabular-nums text-[#E8F2F8]">
                 {z1.toFixed(1)} / {z2.toFixed(1)} L/min
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-[#0A2233]/10 bg-[#FFFFFF] px-3 py-1.5">
-            <Power className={`h-4 w-4 ${frame.pump === "ON" ? "text-[#0B7C8C]" : "text-[#D95338]"}`} />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Power className={`h-4 w-4 ${frame.pump === "ON" ? "text-[#2BB3C9]" : "text-[#FF6B5A]"}`} />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0A2233]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Pump P1
               </div>
-              <div className="font-mono text-xs font-bold text-[#0A2233]">
+              <div className="font-mono text-xs font-bold text-[#E8F2F8]">
                 {frame.pump} · {frame.speed}x
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-[#0A2233]/10 bg-[#FFFFFF] px-3 py-1.5">
-            <Gauge className="h-4 w-4 text-[#C9821E]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Gauge className="h-4 w-4 text-[#F0B53A]" />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0A2233]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Sim Time
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-[#0A2233]">
+              <div className="font-mono text-xs font-bold tabular-nums text-[#E8F2F8]">
                 {frame.sim_time}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 rounded-lg bg-[#0A2233]/8 p-1">
+        <div className="flex shrink-0 items-center gap-1 rounded-lg bg-[#E8F2F8]/8 p-1">
           <button
             type="button"
             onClick={() => {
@@ -98,8 +98,8 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "overview"
-                ? "bg-[#0A2233] text-[#E6F4FA]"
-                : "text-[#0A2233]/70 hover:text-[#0A2233]"
+                ? "bg-[#2BB3C9] text-[#06121A]"
+                : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -113,8 +113,8 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "trends"
-                ? "bg-[#0A2233] text-[#E6F4FA]"
-                : "text-[#0A2233]/70 hover:text-[#0A2233]"
+                ? "bg-[#2BB3C9] text-[#06121A]"
+                : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -128,8 +128,8 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "insights"
-                ? "bg-[#0A2233] text-[#E6F4FA]"
-                : "text-[#0A2233]/70 hover:text-[#0A2233]"
+                ? "bg-[#2BB3C9] text-[#06121A]"
+                : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
