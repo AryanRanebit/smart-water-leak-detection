@@ -1,107 +1,103 @@
 ---
 name: ps03-water-network
-description: Builds and extends the PS03 Smart Water Management and Leakage Detection app - a Next.js dashboard over a simulated multi-building water network with leak, burst and tank-overflow detection. Use when adding detection rules, API routes, simulator changes, dashboard components or charts for this project.
+description: Build conventions for AquaTwin, the simulated campus water network for Srujan PS03. Use for any work on the Python simulator, detectors, FastAPI service, WebSocket stream, React dashboard or React Three Fiber views in this repository.
 ---
 
-# PS03 water network
+# AquaTwin build conventions
 
-## Goal
+The product requirements are `docs/PRD.md` (v2.2). **If this file and the PRD disagree, the PRD wins.**
 
-A single-page operator dashboard over a simulated multi-building water network. It shows live flow and tank level per building, detects leaks, bursts and tank overflow from the meter data, raises alerts with a plain-language reason, forecasts demand, and recommends what to fix.
+## What this project is
 
-The problem statement is explicit that **no physical sensors are required**. Everything is simulated. Do not add hardware code, serial ports, Arduino, MQTT brokers or device pairing.
+A software-only simulation of a campus water network: six buildings, tanks, valves, 27 sensors, 30 days of history, running live. It locates leaks to a specific pipe, catches bursts and overflows, closes valves automatically, forecasts demand and recommends fixes.
 
-## Stack - fixed, do not substitute
+No physical sensors. No real utility connection. Everything is simulated, and the code should never imply otherwise.
 
-- Next.js (App Router) + TypeScript strict
-- Tailwind CSS + shadcn/ui components
-- Charts: Recharts (already in the repo)
-- Database: **SQLite via better-sqlite3**, one file at `data/water.db`
-- No Supabase, no external API, no cloud service
+## Stack, fixed
 
-Rationale: the demo must survive the venue wifi dying. If a task seems to need a network call, it does not.
+| Layer | Use | Never |
+|---|---|---|
+| Simulator, detectors, analytics | Python 3.11, standard library + numpy | pandas in the tick loop, scikit-learn, any ORM |
+| API | FastAPI + uvicorn, REST + one WebSocket | Flask, Django, a real MQTT broker |
+| Store | SQLite through the standard library `sqlite3` module, `data/water.db` | Postgres as the default, SQLAlchemy, an ORM |
+| Frontend | React + Vite + TypeScript + Tailwind + shadcn/ui | Next.js, CRA, plain JS |
+| Charts | Recharts 3.7.0 or newer | Chart.js, D3, downgrading Recharts |
+| 3D | `@react-three/fiber`, `@react-three/drei` | `@react-three/postprocessing`, Spline, Unity, three-stdlib |
+
+Ask before adding any dependency that is not in this table.
 
 ## Layout
 
 ```
-app/page.tsx                 dashboard
-app/api/buildings/route.ts   list buildings + latest reading
-app/api/readings/route.ts    time series, ?building=BLD-C&hours=24
-app/api/alerts/route.ts      alerts, newest first
-app/api/forecast/route.ts    7-day demand per building
-app/api/inject/route.ts      POST, inject a fault and return the new alerts
-lib/db.ts                    SQLite connection + query helpers
-lib/detector.ts              the detection rules (below)
-lib/forecast.ts              weekday/hour profile forecast
-lib/recommendations.ts       alert -> plain-language advice
-components/                  BuildingCard, FlowChart, TankChart, AlertFeed, AlertDetail, InjectFaultButton
-data/water.db                seeded database, committed
+backend/    app.py simulator.py detectors.py actions.py analytics.py seed.py benchmark.py network.json
+frontend/   src/dashboard/ src/three/
+fixtures/   live_frame.json alert.json
+data/       water.db  (gitignored)
+CONTRACT.md
+REVIEW.md
 ```
 
-## Detection rules - the heart of the project
+`CONTRACT.md` and the fixtures are written in prompt P0 and are the interface between all four people. Nobody changes a payload shape without updating `CONTRACT.md`, the fixtures and the code together.
 
-Two references, and the stricter one wins. Take `min(adaptive, fixed)` for every hour.
+## Six rules that must not be broken
 
-1. **Adaptive norm** - the median of the same hour on the **same day type** (weekday or weekend) over the previous 14 days, using the last 4 matching days. Matching the day type matters: comparing a Saturday to a Friday looks like an anomaly when it is just a quiet campus.
-2. **Fixed commissioning baseline** - the median flow per (day type, hour) over the first **seven clean days**. A leak that runs for weeks slowly becomes part of the adaptive norm; the fixed baseline does not drift, so it is what keeps a long leak visible.
+Each one exists because the obvious version fails. Do not "improve" them back.
 
-Warm-up: no alert may fire in the first seven days, for any rule, including the tank rule. That window is what the baseline is built from.
+**1. The WebSocket pushes at most 10 frames per second, whatever the simulation speed.**
+The simulator may run 60 ticks per second. The socket keeps the latest state and pushes it on a 100 ms timer. At 60 frames per second, 27 sensors is roughly 225 KB/s and 60 React renders per second, which cannot hold 30 fps.
 
-Then:
+**2. Building-level water balance is integrated over 6 hours, never per tick.**
+The level sensor is 1 cm accurate. On a 5000 L tank 2 m tall that is 25 L per cm, while one 5-minute tick at 40 L/min moves 200 L, so the sensor's own error is about 12 percent of a tick. A per-tick building balance measures its own noise. Trunk and zone balances use flow meters on both sides, so those are per tick.
 
-| Type | Rule |
-|---|---|
-| `BURST` | Flow more than 2x base demand above the reference, at any hour. Checked **first**. |
-| `LEAK` | Between 01:00 and 05:00, flow more than 25% of base demand above the reference, for 3 or more consecutive hours, and not already part of a burst run |
-| `TANK_OVERFLOW` | Tank level at 99% or above for 2 or more consecutive hours |
+**3. No node may exceed 60 L/min, and the flow sensor is a YF-B5.**
+The YF-S201 is rated 1-30 L/min. Building inlets peak at 40-45, so the YF-S201 is the wrong part. Print the max flow seen in a run.
 
-**Precedence:** a burst wins. If a run already qualified as `BURST`, do not also emit a `LEAK` for those hours. A big leak would otherwise be reported twice.
+**4. The benchmark is in memory, on 7-day windows, and never touches the database.**
+100 scenarios x 30 days x 27 sensors is 23.3 million rows. It will not finish. Generate with numpy, score in memory, write only the summary to the store, and keep the whole run under 3 minutes.
 
-`base demand` for a building = `occupancy * 0.9` litres/hour. **Units are litres per hour (L/h) everywhere in this project.** No other unit appears anywhere - not L/min, not m3/h.
+**5. SQLite is the default store. Postgres is optional behind `DATABASE_URL`.**
+The demo runs on SQLite. A cloud database that suspends on idle is one more thing between a judge's question and the answer.
 
-Minimum night flow is the method real water utilities use: at night legitimate demand is near zero, so any sustained draw is water leaving the system. Keep this rule. Do not replace it with a black-box model - it is explainable in a viva, and that is worth more than two points of accuracy.
+**6. Detectors report the smallest correct location, and never double-report.**
+A burst on a building inlet closes that building's valve, not the zone valve, because the zone valve cuts three buildings. If a trunk alert is active, suppress building alerts in that zone. A flatlined sensor is a sensor fault, never a leak.
 
-Every alert must carry: `building_id`, `building_name`, `start`, `hours`, `type`, `severity`, `detail`. The `detail` is one sentence a non-engineer can act on, e.g. "Overnight draw 95 L/h above the norm for 5h - water leaving the system while nobody uses it".
+## Tick and clock
 
-### Demo clock - read this before building the inject button
+- One tick is 5 simulated minutes. 288 ticks per day.
+- Speeds: 1x, 12x and 60x ticks per real second. **Default is 12x.**
+- Pause, and a `jump_to(hh:mm)` control. The night-leak detector can only fire between 02:00 and 04:00, so the demo needs a way to get there instantly.
+- One seed for the whole run. Same seed, same data, byte for byte.
 
-A leak alert can only fire between 01:00 and 05:00. If you inject a leak at 11:00 in front of judges, **nothing happens**. That is the single most likely way this demo dies.
+## Python conventions
 
-So the app carries a simulated clock:
+- Standard library and numpy only. No pandas in the tick loop; it is 100x slower per tick and it is not needed.
+- Type hints on public functions. Dataclasses for the frame and alert shapes.
+- The simulator, detectors and actions are pure functions over the frame where possible. The API layer does the I/O.
+- Every assertion that matters runs in a `--debug` mode and prints the worst value seen, not just pass or fail. "Worst imbalance 0.4 percent" is useful; "OK" is not.
+- Timestamps in the store are ISO 8601 UTC. Convert at the edge only.
 
-- The dashboard shows the simulated time, and a **Jump to 02:00** control that moves the clock to the next 02:00 in the seeded timeline.
-- `POST /api/inject` writes the fault at the simulated clock's hour, runs detection on the tail, writes the alerts, and **returns those alerts in its own response**.
-- The frontend renders the returned alerts immediately and then refetches. Do not wait for a polling cycle to notice - a 5 second poll spends the whole 5 second budget.
+## TypeScript conventions
 
-## Data model
+- TypeScript strict. No `any` in new code.
+- One WebSocket connection, held in a store. Components subscribe to slices. Never open a socket inside a component.
+- Interpolate between 10 Hz frames for anything that moves. Do not animate from the raw frames; it will stutter.
+- If the socket drops, keep rendering the last frame and show a small reconnecting badge. Never go blank during a demo.
+- Charts must survive 30 days of data. Downsample on the server for the 30-day view; do not send 8,640 points to the browser.
 
-```
-buildings(id, name, occupancy, tank_litres, kind)
-readings(id, building_id, ts, flow_lph, tank_level_pct, hour, weekday)
-alerts(id, building_id, start_ts, hours, type, severity, detail)
-```
+## Look and feel
 
-`readings` holds 30 days x 24 hours x 6 buildings = 4320 rows. Seed it once from the Python simulator's CSV; do not regenerate on every request.
+Filled and considered, not a wall of white cards. Icons, small motion, a coherent type scale. The dashboard must not look like BlueMonitor with different words: different accent, different card treatment. If it looks AI-generated, it is not done.
 
-## Conventions
+Plain language in every user-facing string. No "AI powered", no "seamless", no "revolutionary". A facility manager should understand every alert in one read.
 
-- Server components by default; `"use client"` only where state or an event handler is needed.
-- All API routes return `{ ok: true, data }` or `{ ok: false, error }`. Never throw a raw error to the client.
-- Numbers on screen: flow to 1 decimal, litres to 0 decimals with thousands separators.
-- Severity colours: `critical` red, `high` orange, `medium` amber, `low` slate.
-- No emoji in the UI. Use `lucide-react` icons.
-- Every component that fetches gets a loading skeleton and an empty state.
+## Before you say a task is done
 
-## Constraints
+1. Run the check in the prompt. Not a similar check, that one.
+2. If the check fails, say it failed and show the number. Never widen a threshold until a number looks good.
+3. Do not change files outside the prompt's scope. If a fix needs one, say so and wait.
+4. Do not add a dependency without asking.
+5. Do not mark something done because it looks right. It is done when the check passes.
 
-- Do not add dependencies that need a network at runtime (no Supabase, no Firebase, no hosted DB).
-- Do not remove the detector rules to make a test pass.
-- Do not invent numbers in the UI. Every figure comes from the database.
-- Do not add authentication. There is one operator and the demo is 5 minutes long.
-- Do not rewrite the whole app in one change. Small, working increments.
+## Honest claims
 
-## Definition of done for any change
-
-1. `npm run build` passes with no TypeScript errors.
-2. The dashboard loads at `localhost:3000` and shows real data.
-3. If detection logic changed, run the scoring script and report caught / missed / false positives against the planted faults.
+Every number in the UI and the README comes from a run of this code. No invented accuracy, no "up to 95 percent", no benchmark figure that was not printed by `benchmark.py`. The data is simulated, and any accuracy claim is about simulated data.
