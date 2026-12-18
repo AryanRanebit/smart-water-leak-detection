@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Cpu, LayoutDashboard, Route } from "lucide-react";
 import rawNetwork from "../../backend/network.json";
 import rawLiveFrame from "../../fixtures/live_frame.json";
@@ -24,8 +24,14 @@ export function App() {
   const speed = useLiveSelector((s) => s.frame.speed);
   const pump = useLiveSelector((s) => s.frame.pump);
   const status = useLiveSelector((s) => s.status);
-  const openAlerts = useLiveSelector((s) =>
-    s.alerts.filter((a) => a.status !== "resolved")
+  // Derive with useMemo, never inside the selector.
+  // useLiveSelector passes selector(state) as getSnapshot; a selector that
+  // builds a new array returns a new reference on every call, so React sees a
+  // changed snapshot forever and throws "Maximum update depth exceeded"
+  // (React error #185). Select the stable array, then derive from it.
+  const openAlerts = useMemo(
+    () => liveAlerts.filter((a) => a.status !== "resolved"),
+    [liveAlerts]
   );
   const activeFrame = status === "connected" ? liveFrame : fixtureFrame;
   const activeAlerts = status === "connected" ? liveAlerts : fixtureFrame.new_alerts;
@@ -42,11 +48,11 @@ export function App() {
   ];
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#F3EEE4] text-[#19202B]">
-      <header className="flex h-13 shrink-0 items-center justify-between border-b border-[#19202B]/15 bg-[#19202B] px-4 text-[#F3EEE4]">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#E6F0F6] text-[#0A2233]">
+      <header className="flex h-13 shrink-0 items-center justify-between border-b border-[#0A2233]/15 bg-[#0A2233] px-4 text-[#E6F0F6]">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#1F8A7E]" />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#0B7C8C]" />
             <span className="text-sm font-bold tracking-tight">AquaTwin</span>
             <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#C8D0DC]">
               PS03
@@ -63,7 +69,7 @@ export function App() {
                   onClick={() => setSurface(id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#1F8A7E] text-white"
+                      ? "bg-[#0B7C8C] text-white"
                       : "text-[#CBD5E1] hover:bg-white/10 hover:text-white"
                   }`}
                 >
@@ -78,7 +84,7 @@ export function App() {
             <select
               value={selectedBuildingId}
               onChange={(e) => setSelectedBuildingId(e.target.value)}
-              className="rounded-md border border-white/20 bg-[#252E3D] px-2 py-1 text-xs text-[#F3EEE4]"
+              className="rounded-md border border-white/20 bg-[#252E3D] px-2 py-1 text-xs text-[#E6F0F6]"
             >
               {network.buildings.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -110,7 +116,7 @@ export function App() {
             </span>
           )}
           {status === "connected" && (
-            <span className="rounded-full bg-[#1F8A7E] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-[#0B7C8C] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
               Live
             </span>
           )}

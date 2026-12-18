@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #F3EEE4;
-  --bg-surface: #FBF8F2;
-  --bg-ink: #19202B;
-  --accent-hydro: #1F8A7E;
+  --bg-canvas: #E6F0F6;
+  --bg-surface: #FFFFFF;
+  --bg-ink: #0A2233;
+  --accent-hydro: #0B7C8C;
   --accent-copper: #D95338;
   --accent-amber: #C9821E;
   --border-stone: rgba(25, 32, 43, 0.12);
@@ -22,4 +22,49 @@ body,
   color: var(--bg-ink);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Water tank gauge: a fill that reads as water, not a progress bar. */
+@keyframes waterShift {
+  from { background-position: 0 0; }
+  to   { background-position: 48px 0; }
+}
+.water-fill {
+  position: relative;
+  height: 100%;
+  transition: width 500ms ease-out;
+}
+.water-fill > .water-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 0 0 2px;
+}
+.water-fill > .water-surface {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.75) 0 2px,
+    rgba(255, 255, 255, 0) 2px 16px
+  );
+  animation: waterShift 2.6s linear infinite;
+}
+.water-track {
+  position: relative;
+  height: 14px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(10,34,51,0.10), rgba(10,34,51,0.04));
+  box-shadow: inset 0 1px 2px rgba(10,34,51,0.18);
+}
+.water-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(10, 34, 51, 0.28);
 }
