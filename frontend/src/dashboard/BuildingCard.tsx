@@ -95,6 +95,12 @@ export function BuildingCard({
               {inletVal.toFixed(1)}{" "}
               <span className="text-xs font-medium text-[#0A2233]/55">L/min</span>
             </div>
+            {/* flow direction: chevrons travel at a fixed pace, so they show
+                direction without implying a speed they do not measure */}
+            <div
+              className={"mt-1 h-[3px] w-full rounded-full " + (inletVal > 0.05 ? "flow-chevrons" : "bg-[#0A2233]/10")}
+              aria-hidden="true"
+            />
             <div className="text-[10px] font-mono tabular-nums text-[#0A2233]/55">
               Use ({building.sensors.outlet_flow}): {outletVal.toFixed(1)} L/min
             </div>
@@ -136,6 +142,7 @@ export function BuildingCard({
             >
               <div className="water-body" style={{ background: tankGradient }} />
               <div className="water-surface" />
+              <div className="water-cap" />
             </div>
             {/* float valve: closes the inlet at 95%, reopens at 80% */}
             <div className="water-threshold" style={{ left: "80%" }} />
