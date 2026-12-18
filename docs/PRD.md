@@ -44,12 +44,16 @@ The problem statement is explicit that no physical sensors are required. We simu
 
 ### Detection
 
-- **FR7** Compare each hour against the median of the same hour over the previous 7 days.
-- **FR8** **LEAK** - between 01:00 and 05:00, flow more than 25% of base demand above the 7-day norm for 3+ consecutive hours.
-- **FR9** **BURST** - flow more than 2x base demand above the 7-day norm, any hour.
+- **FR7** Compare each hour against the stricter of two references: the median of the same hour on the same day type over the previous 14 days, and a fixed baseline taken from the first 7 clean days.
+- **FR8** **LEAK** - between 01:00 and 05:00, flow more than 25% of base demand above the reference for 3+ consecutive hours, excluding hours already inside a burst.
+- **FR9** **BURST** - flow more than 2x base demand above the reference, any hour. Checked before LEAK, so one event is never reported twice.
 - **FR10** **TANK_OVERFLOW** - tank at 99%+ for 2+ hours.
 - **FR11** Every alert carries: building, start time, duration, type, severity, and a one-line human explanation.
-- **FR12** Report detection score against planted faults (caught / missed / false positives) - this is shown to judges.
+- **FR12** Report detection score against planted faults: 11 fault episodes, plus two decoys that are real extra use and must stay silent. Shown to judges.
+
+### Demo clock
+- **FR12a** The app carries a simulated clock, shown in the header. A leak can only be detected between 01:00 and 05:00, so the dashboard needs a **Jump to 02:00** control or the leak demo cannot fire at 11:00.
+- **FR12b** `POST /api/inject` writes the fault at the simulated clock's hour and returns the resulting alerts in its own response. The UI must not wait for a poll.
 
 ### Dashboard
 
@@ -75,14 +79,14 @@ The problem statement is explicit that no physical sensors are required. We simu
 ## 7. Architecture
 
 ```
-simulator.py  ->  SQLite (readings, alerts)  ->  FastAPI  ->  React dashboard
+simulator.py  ->  SQLite (readings, alerts)  ->  Next.js API routes  ->  React dashboard
       ^                                              |
       +----------- inject fault endpoint ------------+
 ```
 
 - **Simulator**: pure Python standard library, no pip install.
 - **DB**: SQLite, one file, committed seeded.
-- **API**: FastAPI, endpoints for buildings, readings, alerts, forecast, inject.
+- **API**: Next.js route handlers, endpoints for buildings, readings, alerts, forecast, inject.
 - **Frontend**: React + a chart library, poll the API every 5 seconds (polling is fine and honest; websockets are stretch).
 
 ## 8. Phases
@@ -155,10 +159,10 @@ One person is the **integrator** and is the only one who merges to `main`.
 
 1. **0:00** - Open the dashboard. Six buildings, all green. "This is a simulated campus network, 30 days of hourly meter data."
 2. **0:40** - Point at the 30-day chart. "Normal rhythm: morning and evening peaks, quieter weekends."
-3. **1:20** - Show the detection score. "Four faults planted, four caught, zero false alarms on the clean buildings."
-4. **2:00** - Press **Inject leak** on Building C. Alert appears in seconds: "Building C, overnight draw 95 L/h above norm for 5 hours."
+3. **1:20** - Show the detection score. "Eleven faults planted, eleven caught. Two decoys, real extra use, correctly left alone. Zero false positives across 14 alerts."
+4. **2:00** - Press **Jump to 02:00**, then **Inject leak** on Academic Block. The alert appears in under 2 seconds: "Overnight draw 95 L/h above the norm for 5 hours."
 5. **3:00** - Open the alert, show the reading that triggered it, and the recommendation: "Inspect the riser."
-6. **3:40** - Show the 7-day forecast. "Demand is expected to rise 8% next week - fill the tank schedule accordingly."
+6. **3:40** - Show the 7-day forecast and read the change straight off the endpoint. Whatever the number is, say that number, not a remembered one.
 7. **4:20** - Close on the honest limit: "This runs on simulated data. The detector is built on minimum night flow, the method real utilities use, so it transfers to real meters."
 
 ## 11. Risks
@@ -168,6 +172,7 @@ One person is the **integrator** and is the only one who merges to `main`.
 | Venue wifi dies | Demo dead | Everything local, SQLite, no CDN fonts or charts |
 | Integration eats the night | No working demo | Contract written in hour 1; feature freeze at hour 18 |
 | One person's laptop dies | Lost work | Push every hour, no exceptions |
+| Leak injected at 11:00 never fires (night window) | Demo dies on stage | Simulated clock plus Jump to 02:00, tested in rehearsal |
 | Detector over-alerts on stage | Looks broken | Use the seeded data that scores zero false positives; never inject a fault you have not tested |
 | Team runs out of energy | Mistakes at 3am | Sleep in pairs from hour 18 |
 
