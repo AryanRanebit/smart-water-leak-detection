@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Box, Cpu, LayoutDashboard, Route } from "lucide-react";
 import rawNetwork from "../../backend/network.json";
 import rawLiveFrame from "../../fixtures/live_frame.json";
+import { WaterBackdrop } from "./components/WaterBackdrop";
 import { WaveBand } from "./components/WaveBand";
 import { ChaosPanel } from "./dashboard/ChaosPanel";
 import { DashboardShell } from "./dashboard/DashboardShell";
@@ -49,11 +50,11 @@ export function App() {
   ];
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#E6F0F6] text-[#0A2233]">
-      <header className="flex h-13 shrink-0 items-center justify-between border-b border-[#0A2233]/15 bg-[#0A2233] px-4 text-[#E6F0F6]">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#081A26] text-[#E8F2F8]">
+      <header className="flex h-13 shrink-0 items-center justify-between border-b border-[#E8F2F8]/15 bg-[#E8F2F8] px-4 text-[#081A26]">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#0B7C8C]" />
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#2BB3C9]" />
             <span className="text-sm font-bold tracking-tight">AquaTwin</span>
             <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#C8D0DC]">
               PS03
@@ -70,8 +71,8 @@ export function App() {
                   onClick={() => setSurface(id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#0B7C8C] text-white"
-                      : "text-[#CBD5E1] hover:bg-white/10 hover:text-white"
+                      ? "bg-[#2BB3C9] text-white"
+                      : "text-[#9FB8C9] hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -85,7 +86,7 @@ export function App() {
             <select
               value={selectedBuildingId}
               onChange={(e) => setSelectedBuildingId(e.target.value)}
-              className="rounded-md border border-white/20 bg-[#252E3D] px-2 py-1 text-xs text-[#E6F0F6]"
+              className="rounded-md border border-white/20 bg-[#252E3D] px-2 py-1 text-xs text-[#081A26]"
             >
               {network.buildings.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -99,9 +100,9 @@ export function App() {
         <div className="flex items-center gap-3 font-mono text-xs">
           {surface !== "dashboard" && (
             <>
-              <span className="text-[#CBD5E1]">{simTime}</span>
+              <span className="text-[#9FB8C9]">{simTime}</span>
               <span className="rounded bg-white/10 px-2 py-0.5">{speed}x</span>
-              <span className="text-[#CBD5E1]">Pump {pump}</span>
+              <span className="text-[#9FB8C9]">Pump {pump}</span>
               <span className={openAlerts.length > 0 ? "text-[#FF7A61] font-bold" : "text-[#4BE3AC]"}>
                 Alerts: {openAlerts.length}
               </span>
@@ -111,13 +112,13 @@ export function App() {
           {status === "reconnecting" && surface !== "dashboard" && (
             <span
               data-testid="reconnecting-badge"
-              className="rounded-full bg-[#C9821E] px-2.5 py-0.5 font-sans text-[11px] font-bold text-white"
+              className="rounded-full bg-[#F0B53A] px-2.5 py-0.5 font-sans text-[11px] font-bold text-white"
             >
               Reconnecting...
             </span>
           )}
           {status === "connected" && (
-            <span className="rounded-full bg-[#0B7C8C] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-[#2BB3C9] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
               Live
             </span>
           )}
@@ -128,6 +129,7 @@ export function App() {
 
 
       <main className="relative flex-1 min-h-0 min-w-0 overflow-hidden">
+        <WaterBackdrop />
         {surface === "dashboard" ? (
           <DashboardShell frame={activeFrame} alertsOverride={activeAlerts} />
         ) : (
