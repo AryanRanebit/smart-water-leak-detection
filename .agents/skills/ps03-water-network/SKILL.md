@@ -40,19 +40,38 @@ data/water.db                seeded database, committed
 
 ## Detection rules - the heart of the project
 
-For every hour, compare the reading with the **median of the same hour on each of the previous 7 days**. This removes the daily and weekly rhythm. Then:
+Two references, and the stricter one wins. Take `min(adaptive, fixed)` for every hour.
+
+1. **Adaptive norm** - the median of the same hour on the **same day type** (weekday or weekend) over the previous 14 days, using the last 4 matching days. Matching the day type matters: comparing a Saturday to a Friday looks like an anomaly when it is just a quiet campus.
+2. **Fixed commissioning baseline** - the median flow per (day type, hour) over the first **seven clean days**. A leak that runs for weeks slowly becomes part of the adaptive norm; the fixed baseline does not drift, so it is what keeps a long leak visible.
+
+Warm-up: no alert may fire in the first seven days, for any rule, including the tank rule. That window is what the baseline is built from.
+
+Then:
 
 | Type | Rule |
 |---|---|
-| `LEAK` | Between 01:00 and 05:00, flow more than 25% of the building's base demand above the 7-day norm, for 3 or more consecutive hours |
-| `BURST` | Flow more than 2x base demand above the 7-day norm, at any hour |
+| `BURST` | Flow more than 2x base demand above the reference, at any hour. Checked **first**. |
+| `LEAK` | Between 01:00 and 05:00, flow more than 25% of base demand above the reference, for 3 or more consecutive hours, and not already part of a burst run |
 | `TANK_OVERFLOW` | Tank level at 99% or above for 2 or more consecutive hours |
 
-`base demand` for a building = `occupancy * 0.9` litres/hour.
+**Precedence:** a burst wins. If a run already qualified as `BURST`, do not also emit a `LEAK` for those hours. A big leak would otherwise be reported twice.
+
+`base demand` for a building = `occupancy * 0.9` litres/hour. **Units are litres per hour (L/h) everywhere in this project.** No other unit appears anywhere - not L/min, not m3/h.
 
 Minimum night flow is the method real water utilities use: at night legitimate demand is near zero, so any sustained draw is water leaving the system. Keep this rule. Do not replace it with a black-box model - it is explainable in a viva, and that is worth more than two points of accuracy.
 
-Every alert must carry: `building_id`, `building_name`, `start`, `hours`, `type`, `severity`, `detail`. The `detail` is one sentence a non-engineer can act on, e.g. "Overnight draw 95 L/h above the 7-day norm for 5h - water leaving the system while nobody uses it".
+Every alert must carry: `building_id`, `building_name`, `start`, `hours`, `type`, `severity`, `detail`. The `detail` is one sentence a non-engineer can act on, e.g. "Overnight draw 95 L/h above the norm for 5h - water leaving the system while nobody uses it".
+
+### Demo clock - read this before building the inject button
+
+A leak alert can only fire between 01:00 and 05:00. If you inject a leak at 11:00 in front of judges, **nothing happens**. That is the single most likely way this demo dies.
+
+So the app carries a simulated clock:
+
+- The dashboard shows the simulated time, and a **Jump to 02:00** control that moves the clock to the next 02:00 in the seeded timeline.
+- `POST /api/inject` writes the fault at the simulated clock's hour, runs detection on the tail, writes the alerts, and **returns those alerts in its own response**.
+- The frontend renders the returned alerts immediately and then refetches. Do not wait for a polling cycle to notice - a 5 second poll spends the whole 5 second budget.
 
 ## Data model
 
