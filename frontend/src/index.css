@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Iowan Old Style", Palatino, Georgia, serif;
+}
+
 :root {
-  --bg-canvas: #E6F0F6;
-  --bg-surface: #FFFFFF;
-  --bg-ink: #0A2233;
-  --accent-hydro: #0B7C8C;
+  --bg-canvas: #081A26;
+  --bg-surface: #10293A;
+  --bg-ink: #E8F2F8;
+  --accent-hydro: #8FD0E8;
   --accent-copper: #D95338;
   --accent-amber: #C9821E;
-  --border-stone: rgba(25, 32, 43, 0.12);
+  --border-stone: rgba(232, 242, 248, 0.12);
 }
 
 html,

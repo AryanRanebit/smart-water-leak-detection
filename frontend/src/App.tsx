@@ -54,8 +54,8 @@ export function App() {
       <header className="flex h-13 shrink-0 items-center justify-between border-b border-[#E8F2F8]/15 bg-[#E8F2F8] px-4 text-[#081A26]">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#2BB3C9]" />
-            <span className="text-sm font-bold tracking-tight">AquaTwin</span>
+            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#8FD0E8]" />
+            <span className="font-display text-lg font-semibold">AquaTwin</span>
             <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#C8D0DC]">
               PS03
             </span>
@@ -71,7 +71,7 @@ export function App() {
                   onClick={() => setSurface(id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#2BB3C9] text-white"
+                      ? "bg-[#8FD0E8] text-white"
                       : "text-[#9FB8C9] hover:bg-white/10 hover:text-white"
                   }`}
                 >
@@ -118,7 +118,7 @@ export function App() {
             </span>
           )}
           {status === "connected" && (
-            <span className="rounded-full bg-[#2BB3C9] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-[#8FD0E8] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-white">
               Live
             </span>
           )}
