@@ -9,6 +9,7 @@ import { AlertFeed } from "./AlertFeed";
 import { BuildingCard } from "./BuildingCard";
 import { ForecastCard } from "./ForecastCard";
 import { HistoryCharts } from "./HistoryCharts";
+import { WaterBalanceCard } from "./WaterBalanceCard";
 
 const network = rawNetwork as NetworkConfig;
 const fixtureFrame = rawLiveFrame as LiveFrame;
@@ -36,60 +37,60 @@ export function DashboardShell({
   const z2 = frame.sensors["Z2"]?.value ?? 0;
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#F3EEE4]">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#081A26]">
       {/* Campus Summary Strip + Dashboard Sub-tabs */}
-      <div className="flex items-center justify-between gap-3 border-b border-[#19202B]/10 bg-[#EDE6D8] px-4 py-2">
+      <div className="flex items-center justify-between gap-3 border-b border-[#E8F2F8]/10 bg-[#0E2433] px-4 py-2">
         <div className="grid flex-1 grid-cols-4 gap-2.5">
-          <div className="flex items-center gap-2 rounded-lg border border-[#19202B]/10 bg-[#FBF8F2] px-3 py-1.5">
-            <Waves className="h-4 w-4 text-[#1F8A7E]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Waves className="h-4 w-4 text-[#8FD0E8]" />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#19202B]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Main Trunk (M0)
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-[#19202B]">
+              <div className="font-mono text-xs font-bold tabular-nums text-[#E8F2F8]">
                 {m0.toFixed(1)} L/min · {m0Press.toFixed(2)} bar
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-[#19202B]/10 bg-[#FBF8F2] px-3 py-1.5">
-            <Droplet className="h-4 w-4 text-[#2C7BE5]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Droplet className="h-4 w-4 text-[#A8D8E8]" />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#19202B]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Zone A / Zone B
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-[#19202B]">
+              <div className="font-mono text-xs font-bold tabular-nums text-[#E8F2F8]">
                 {z1.toFixed(1)} / {z2.toFixed(1)} L/min
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-[#19202B]/10 bg-[#FBF8F2] px-3 py-1.5">
-            <Power className={`h-4 w-4 ${frame.pump === "ON" ? "text-[#1F8A7E]" : "text-[#D95338]"}`} />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Power className={`h-4 w-4 ${frame.pump === "ON" ? "text-[#8FD0E8]" : "text-[#FF6B5A]"}`} />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#19202B]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Pump P1
               </div>
-              <div className="font-mono text-xs font-bold text-[#19202B]">
+              <div className="font-mono text-xs font-bold text-[#E8F2F8]">
                 {frame.pump} · {frame.speed}x
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-[#19202B]/10 bg-[#FBF8F2] px-3 py-1.5">
-            <Gauge className="h-4 w-4 text-[#C9821E]" />
+          <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
+            <Gauge className="h-4 w-4 text-[#F0B53A]" />
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#19202B]/55">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Sim Time
               </div>
-              <div className="font-mono text-xs font-bold tabular-nums text-[#19202B]">
+              <div className="font-mono text-xs font-bold tabular-nums text-[#E8F2F8]">
                 {frame.sim_time}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 rounded-lg bg-[#19202B]/8 p-1">
+        <div className="flex shrink-0 items-center gap-1 rounded-lg bg-[#E8F2F8]/8 p-1">
           <button
             type="button"
             onClick={() => {
@@ -98,8 +99,8 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "overview"
-                ? "bg-[#19202B] text-[#F6EFE4]"
-                : "text-[#19202B]/70 hover:text-[#19202B]"
+                ? "bg-[#8FD0E8] text-[#06121A]"
+                : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -113,8 +114,8 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "trends"
-                ? "bg-[#19202B] text-[#F6EFE4]"
-                : "text-[#19202B]/70 hover:text-[#19202B]"
+                ? "bg-[#8FD0E8] text-[#06121A]"
+                : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -128,8 +129,8 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "insights"
-                ? "bg-[#19202B] text-[#F6EFE4]"
-                : "text-[#19202B]/70 hover:text-[#19202B]"
+                ? "bg-[#8FD0E8] text-[#06121A]"
+                : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -167,12 +168,15 @@ export function DashboardShell({
           )}
         </div>
 
-        <div className="h-full min-h-0">
+        <div className="flex h-full min-h-0 flex-col gap-4">
+          <div className="min-h-0 flex-1">
           <AlertFeed
             alerts={alerts}
             selectedAlertId={selectedAlert?.id ?? null}
             onSelectAlert={(a) => setSelectedAlert(a)}
           />
+          </div>
+          <WaterBalanceCard frame={frame} />
         </div>
       </div>
     </div>

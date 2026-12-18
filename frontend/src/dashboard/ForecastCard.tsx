@@ -91,12 +91,12 @@ export function ForecastCard() {
 
   return (
     <Card className="flex h-full min-h-0 flex-col">
-      <CardHeader className="border-b border-[#19202B]/10 pb-2.5">
+      <CardHeader className="border-b border-[#E8F2F8]/10 pb-2.5">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-[#1F8A7E]" />
+          <TrendingUp className="h-4 w-4 text-[#8FD0E8]" />
           <div>
-            <h3 className="text-sm font-bold text-[#19202B]">7-Day Demand Forecast</h3>
-            <p className="text-[11px] text-[#19202B]/55">
+            <h3 className="text-sm font-bold text-[#E8F2F8]">7-Day Demand Forecast</h3>
+            <p className="text-[11px] text-[#E8F2F8]/55">
               Actual vs predicted litres/day with ±10% band
             </p>
           </div>
@@ -107,7 +107,7 @@ export function ForecastCard() {
           <select
             value={building}
             onChange={(e) => setBuilding(e.target.value)}
-            className="rounded-md border border-[#19202B]/20 bg-white px-2 py-1 text-xs font-semibold text-[#19202B]"
+            className="rounded-md border border-[#E8F2F8]/20 bg-[#0A1B27] px-2 py-1 text-xs font-semibold text-[#E8F2F8]"
           >
             <option value="campus">Campus</option>
             {network.buildings.map((b) => (
@@ -123,14 +123,14 @@ export function ForecastCard() {
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartPoints} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(25,32,43,0.1)" />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#475569" }} />
-            <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#8FA9BC" }} />
+            <YAxis tick={{ fontSize: 11, fill: "#8FA9BC" }} />
             <Tooltip
               contentStyle={{
-                background: "#19202B",
+                background: "#E8F2F8",
                 border: "none",
                 borderRadius: "8px",
-                color: "#F6EFE4",
+                color: "#06121A",
                 fontSize: "12px",
               }}
             />
@@ -139,14 +139,14 @@ export function ForecastCard() {
               dataKey="band"
               name="Confidence Band"
               stroke="none"
-              fill="#1F8A7E"
+              fill="#8FD0E8"
               fillOpacity={0.18}
             />
             <Line
               type="monotone"
               dataKey="actual"
               name="Actual (L)"
-              stroke="#19202B"
+              stroke="#E8F2F8"
               strokeWidth={2.5}
               dot={{ r: 3 }}
             />
@@ -154,7 +154,7 @@ export function ForecastCard() {
               type="monotone"
               dataKey="predicted"
               name="Predicted (L)"
-              stroke="#1F8A7E"
+              stroke="#8FD0E8"
               strokeWidth={2.5}
               strokeDasharray="5 4"
               dot={{ r: 3 }}
