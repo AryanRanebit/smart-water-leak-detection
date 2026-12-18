@@ -49,21 +49,29 @@ Do not build any UI or API yet. Report the row count after seeding and one sampl
 ## P3 - Detector and its score
 
 ```
-Now implement the detection logic in TypeScript at lib/detector.ts, following the rules in the ps03-water-network skill exactly.
+Implement the detection logic in TypeScript at lib/detector.ts, exactly as the ps03-water-network skill describes.
 
-Input: an array of readings for one building, ordered by time.
-For each hour, expected = median of the same hour on each of the previous 7 days.
-LEAK: hour between 01 and 05, flow > expected + 0.25 * baseDemand, for 3+ consecutive hours.
-BURST: flow > expected + 2 * baseDemand, any hour.
+Two references per hour, and take the stricter one (min):
+1. adaptive: median of the same hour on the same day type (weekday vs weekend) over the previous 14 days, using the last 4 matching days.
+2. fixed: median flow per (day type, hour) over the first 7 clean days.
+
+Rules, in this order:
+BURST first: flow > reference + 2 * baseDemand, any hour.
+LEAK next: hour 01-05, flow > reference + 0.25 * baseDemand, 3+ consecutive hours, skipping any hour already inside a burst run.
 TANK_OVERFLOW: tank_level_pct >= 99 for 2+ consecutive hours.
-baseDemand = occupancy * 0.9.
+baseDemand = occupancy * 0.9. Units are L/h everywhere.
+No alert may fire in the first 7 days (warm-up), for any rule.
 
-Also write scripts/score.ts: it runs the detector over all seeded readings and prints, for each planted_anomaly in the CSV, how many hours were flagged and whether it was caught, plus the number of alerts on the four buildings that had no planted fault.
+Then write scripts/score.ts. It runs the detector over the seeded data and prints:
+- every planted fault episode with CAUGHT or MISSED
+- the score, caught over total
+- the two decoys (a canteen wash cycle and an exam week, both real extra use that is not a fault) and whether the detector stayed silent on them
+- the count of alerts that sit on no planted fault
 
-Report the score output verbatim. If any planted fault is missed or a clean building produces alerts, fix the thresholds and report again - do not just widen the rules until everything passes.
+Expected result with the shipped data: 11/11 caught, 2/2 decoys silent, 0 false positives out of 14 alerts. If you get something different, fix the logic, do not widen the thresholds until it passes.
 ```
 
-**Check:** all 4 planted faults caught, 0 false positives on clean buildings.
+**Check:** the score line reads 11/11 caught, 0 false positives.
 
 ---
 
@@ -141,18 +149,22 @@ Report how the feed and the dialog look.
 ## P8 - Inject fault (the demo button)
 
 ```
-Add the demo control that wins this hackathon.
+Add the demo control, and the simulated clock it depends on.
 
-- InjectFaultButton on the dashboard: pick a building, pick leak / burst / overflow, press Inject.
-- It POSTs to /api/inject, then refreshes the dashboard so the new alert appears.
-- Show a toast: "Leak injected on Academic Block".
-- The whole round trip must feel under 5 seconds. Poll or revalidate - do not add websockets.
-- Add a small line under the button: "Simulated fault - no physical sensors are used."
+Why the clock matters: a leak alert can only fire between 01:00 and 05:00. If I inject at 11:00 in front of judges, nothing happens. So:
 
-Report the exact sequence of what happens on screen from pressing the button to the alert appearing, and how long it took.
+1. Add a simulated clock stored with the app state. The dashboard header shows "Simulated time: <ts>".
+2. Add a "Jump to 02:00" button that moves the clock to the next 02:00 in the seeded timeline and refetches.
+3. InjectFaultButton: pick a building, pick leak / burst / overflow, press Inject.
+4. POST /api/inject writes the fault at the simulated clock's hour, runs the detector on the tail, writes the alerts, and RETURNS those alerts in its own response body.
+5. The frontend renders the returned alerts immediately, then refetches. Do not wait for a polling cycle - a 5 second poll spends the entire 5 second budget.
+6. Toast: "Leak injected on Academic Block".
+7. A small line under the button: "Simulated fault - no physical sensors are used."
+
+Report the exact sequence from pressing the button to the alert appearing on screen, with the measured time, first with the clock at 11:00 (expect: burst and overflow fire, leak does not) and then after Jump to 02:00 (expect: leak fires).
 ```
 
-**Check:** press it, alert appears, under 5 seconds.
+**Check:** press Jump to 02:00, inject a leak, alert appears in under 2 seconds.
 
 ---
 
@@ -181,7 +193,7 @@ Write the README for submission. It must include:
 2. A screenshot of the dashboard normal state and one with an active alert.
 3. Architecture diagram in ASCII: simulator -> SQLite -> Next.js API -> dashboard.
 4. How detection works, with the three rules and why minimum night flow is the right method.
-5. The detection score: planted faults caught, false positives. Real numbers from scripts/score.ts.
+5. The detection score: 11 planted fault episodes, how many caught, the two decoys and whether the detector stayed silent, and the false-positive count. Real numbers from scripts/score.ts, pasted from its output.
 6. How to run it: npm install, npm run seed, npm run dev. One line each.
 7. Honest limits: simulated data, 7-day baseline can hide a slow leak, no pressure data, no seasonality beyond weekday/weekend.
 8. A line saying the UI shell is reused from our own earlier BlueMonitor project, and the detection logic is new.
@@ -196,4 +208,4 @@ Report the final file.
 
 ## If you fall behind
 
-Cut in this order: forecast (P9) → tank chart (P6) → alert detail chart (P7). Never cut the inject button (P8) or the detection score in the README (P10) - those two are what the demo and the marks rest on.
+Cut in this order: forecast (P9), then tank chart (P6), then alert detail chart (P7). Never cut the inject button (P8) or the detection score in the README (P10) - those two are what the demo and the marks rest on.

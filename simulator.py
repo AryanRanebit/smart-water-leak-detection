@@ -2,13 +2,13 @@
 PS03 - Smart Water Management and Leakage Detection System
 Simulator + detector. Pure standard library: python3 simulator.py
 
-Writes readings.csv and alerts.json, prints a scored summary.
+Two references, on purpose:
+  1. adaptive norm - median of the same hour on the same day type (weekday or
+     weekend) over recent matching days. Removes the daily and weekly rhythm.
+  2. fixed commissioning baseline - the first seven clean days. A leak running
+     for weeks slowly becomes part of the adaptive norm; this catches it.
 
-How detection works: for every hour, compare the meter reading with the median
-of the SAME hour on each of the previous 7 days. That removes the daily and
-weekly rhythm, so what is left is genuinely unusual. Leaks are then found in the
-quiet overnight window, bursts as large positive residuals, and overflow from
-the tank level itself.
+Units are litres per hour (L/h) everywhere. No other unit appears in this project.
 """
 
 import csv, json, math, random, statistics
@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 random.seed(7)
 
 DAYS = 30
-WARMUP_H = 24 * 7
+CLEAN_DAYS = 7
 START = datetime(2026, 11, 18, 0, 0, 0)
 
 BUILDINGS = [
@@ -29,12 +29,23 @@ BUILDINGS = [
     {"id": "BLD-F", "name": "Workshop",       "occupancy": 40,  "tank_l": 2500, "kind": "workshop"},
 ]
 
-# building, day, start hour, duration (h), type
-PLANTED = [
-    ("BLD-C", 12,  2, 36, "leak"),
-    ("BLD-E", 20, 19,  3, "burst"),
+FAULTS = [
+    ("BLD-C", 10,  2, 36, "leak"),
+    ("BLD-C", 22,  2, 30, "leak"),
     ("BLD-B", 25,  1,  8, "leak"),
-    ("BLD-D",  8,  3,  3, "overflow"),
+    ("BLD-F", 16,  3, 20, "leak"),
+    ("BLD-A", 28,  2, 40, "leak_slow"),
+    ("BLD-E", 20, 19,  3, "burst"),
+    ("BLD-A", 13, 18,  2, "burst"),
+    ("BLD-D", 24, 12,  2, "burst"),
+    ("BLD-D",  8,  3,  5, "overflow"),
+    ("BLD-B", 19,  3,  5, "overflow"),
+    ("BLD-F", 27,  3,  5, "overflow"),
+]
+
+DECOYS = [
+    ("BLD-E", 15, 22, 2, "wash_cycle"),
+    ("BLD-C", 18, 10, 4, "exam_week"),
 ]
 
 PEAKS = {
@@ -52,14 +63,20 @@ def diurnal(hour, kind):
     return v
 
 
+def base_demand(b):
+    return b["occupancy"] * 0.9
+
+
 def generate():
     rows = []
-    planted_at = {bid: (day * 24 + hour, dur, atype) for bid, day, hour, dur, atype in PLANTED}
+    index = {}
+    for bid, day, hour, dur, atype in FAULTS + DECOYS:
+        index.setdefault(bid, []).append((day * 24 + hour, dur, atype))
 
     for b in BUILDINGS:
-        base = b["occupancy"] * 0.9
+        base = base_demand(b)
         tank = b["tank_l"] * 0.75
-        p = planted_at.get(b["id"])
+        events = index.get(b["id"], [])
 
         for h in range(DAYS * 24):
             t = START + timedelta(hours=h)
@@ -69,21 +86,34 @@ def generate():
             demand = base * diurnal(t.hour, b["kind"]) * wk
             flow = max(0.0, random.gauss(demand, demand * 0.05 + 0.3))
             stuck = False
-            anomaly = ""
+            label = ""
 
-            if p and p[0] <= h < p[0] + p[1]:
-                _, dur, atype = p
-                anomaly = atype
+            for start, dur, atype in events:
+                if not (start <= h < start + dur):
+                    continue
+                label = atype
                 if atype == "leak":
                     flow += base * 0.35
+                elif atype == "leak_slow":
+                    flow += base * 0.30
                 elif atype == "burst":
                     flow += base * 5.0
                 elif atype == "overflow":
                     stuck = True
+                elif atype == "wash_cycle":
+                    flow += base * 0.9
+                elif atype == "exam_week":
+                    flow += base * 0.45
+                break
 
-            inflow = base * 2.4 if 3 <= t.hour <= 5 else 0.0
             if stuck:
-                inflow = b["tank_l"] * 0.6
+                inflow = b["tank_l"] * 0.6          # inlet stuck open
+            elif 2 <= t.hour <= 5:
+                inflow = base * 3.2                 # nightly fill, sized to the day's use
+            elif tank < 0.12 * b["tank_l"]:
+                inflow = base * 2.0                 # float valve tops up a low tank
+            else:
+                inflow = 0.0
             tank = min(b["tank_l"], max(0.0, tank + inflow - flow))
 
             rows.append({
@@ -94,16 +124,28 @@ def generate():
                 "tank_level_pct": round(100.0 * tank / b["tank_l"], 2),
                 "hour": t.hour,
                 "weekday": int(weekday),
-                "planted_anomaly": anomaly,
+                "planted_anomaly": label,
             })
     return rows
 
 
-# ------------------------------------------------------------------ detector
-
-def same_hour_norm(series, i):
-    vals = [series[i - k * 24]["flow_lph"] for k in range(1, 8) if i - k * 24 >= 0]
+def adaptive_norm(series, i, lookback_days=14, samples=4):
+    vals, k = [], 1
+    while k <= lookback_days and len(vals) < samples:
+        j = i - k * 24
+        if j < 0:
+            break
+        if series[j]["weekday"] == series[i]["weekday"]:
+            vals.append(series[j]["flow_lph"])
+        k += 1
     return statistics.median(vals) if vals else None
+
+
+def commissioning_baseline(series):
+    buckets = {}
+    for r in series[: CLEAN_DAYS * 24]:
+        buckets.setdefault((r["weekday"], r["hour"]), []).append(r["flow_lph"])
+    return {k: statistics.median(v) for k, v in buckets.items()}
 
 
 def detect(rows):
@@ -111,57 +153,70 @@ def detect(rows):
     by_building = {}
     for r in rows:
         by_building.setdefault(r["building_id"], []).append(r)
-    base_of = {b["id"]: b["occupancy"] * 0.9 for b in BUILDINGS}
+    base_of = {b["id"]: base_demand(b) for b in BUILDINGS}
 
     for bid, series in by_building.items():
         base = base_of[bid]
-        norm = [same_hour_norm(series, i) for i in range(len(series))]
-        resid = [None if norm[i] is None else series[i]["flow_lph"] - norm[i] for i in range(len(series))]
+        fixed = commissioning_baseline(series)
+        norm = [adaptive_norm(series, i) for i in range(len(series))]
 
-        # ---- LEAK: unexplained draw overnight
-        i = WARMUP_H
+        exp = []
+        for i, r in enumerate(series):
+            a, f = norm[i], fixed.get((r["weekday"], r["hour"]))
+            if a is None:
+                exp.append(f)
+            elif f is None:
+                exp.append(a)
+            else:
+                exp.append(min(a, f))
+        start = CLEAN_DAYS * 24
+
+        i = start
+        burst_runs = set()
         while i < len(series):
-            if resid[i] is None or not (1 <= series[i]["hour"] <= 5) or resid[i] <= 0.25 * base:
+            if exp[i] is None or series[i]["flow_lph"] <= exp[i] + 2.0 * base:
                 i += 1
                 continue
             j = i
-            while j < len(series) and resid[j] is not None and 1 <= series[j]["hour"] <= 5 and resid[j] > 0.25 * base:
+            while j < len(series) and exp[j] is not None and series[j]["flow_lph"] > exp[j] + 2.0 * base:
+                j += 1
+            peak = max(s["flow_lph"] for s in series[i:j])
+            alerts.append({
+                "building_id": bid, "building_name": series[i]["building_name"],
+                "start": series[i]["timestamp"], "hours": j - i,
+                "type": "BURST", "severity": "critical",
+                "detail": f"Flow peaked at {peak:.0f} L/h, {peak / max(exp[i], 1e-6):.1f}x the same-hour norm "
+                          f"for {j-i}h - suspected pipe burst",
+            })
+            burst_runs.update(range(i, j))
+            i = j
+
+        i = start
+        while i < len(series):
+            if i in burst_runs or exp[i] is None or not (1 <= series[i]["hour"] <= 5) \
+                    or series[i]["flow_lph"] <= exp[i] + 0.25 * base:
+                i += 1
+                continue
+            j = i
+            while j < len(series) and j not in burst_runs and exp[j] is not None \
+                    and 1 <= series[j]["hour"] <= 5 and series[j]["flow_lph"] > exp[j] + 0.25 * base:
                 j += 1
             if j - i >= 3:
-                seg = series[i:j]
-                excess = statistics.mean([resid[k] for k in range(i, j)])
+                excess = statistics.mean([series[k]["flow_lph"] - exp[k] for k in range(i, j)])
                 alerts.append({
-                    "building_id": bid, "building_name": seg[0]["building_name"],
-                    "start": seg[0]["timestamp"], "hours": j - i,
+                    "building_id": bid, "building_name": series[i]["building_name"],
+                    "start": series[i]["timestamp"], "hours": j - i,
                     "type": "LEAK", "severity": "high",
-                    "detail": f"Overnight draw {excess:.0f} L/h above the 7-day norm for {j-i}h "
+                    "detail": f"Overnight draw {excess:.0f} L/h above the norm for {j-i}h "
                               f"- water leaving the system while nobody uses it",
                 })
             i = j
 
-        # ---- BURST: large positive residual at any hour
-        i = WARMUP_H
-        while i < len(series):
-            if resid[i] is None or resid[i] <= 2.0 * base:
-                i += 1
-                continue
-            j = i
-            while j < len(series) and resid[j] is not None and resid[j] > 2.0 * base:
-                j += 1
-            seg = series[i:j]
-            peak = max(s["flow_lph"] for s in seg)
-            alerts.append({
-                "building_id": bid, "building_name": seg[0]["building_name"],
-                "start": seg[0]["timestamp"], "hours": j - i,
-                "type": "BURST", "severity": "critical",
-                "detail": f"Flow peaked at {peak:.0f} L/h, {peak / max(norm[i], 1e-6):.1f}x the same-hour norm "
-                          f"for {j-i}h - suspected pipe burst",
-            })
-            i = j
-
-        # ---- TANK OVERFLOW
         run = 0
-        for r in series:
+        for idx, r in enumerate(series):
+            if idx < start:            # same warm-up as the flow rules
+                run = 0
+                continue
             if r["tank_level_pct"] >= 99.0:
                 run += 1
                 if run == 2:
@@ -195,29 +250,70 @@ def main():
 
     with open("readings.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader(); w.writerows(rows)
+        w.writeheader()
+        w.writerows(rows)
     with open("alerts.json", "w") as f:
         json.dump(alerts, f, indent=2)
 
-    planted = {}
+    faults = {}
     for r in rows:
-        if r["planted_anomaly"]:
-            planted.setdefault((r["building_id"], r["planted_anomaly"]), []).append(r)
+        if r["planted_anomaly"] in ("leak", "leak_slow", "burst", "overflow"):
+            faults.setdefault((r["building_id"], r["planted_anomaly"], r["timestamp"]), []).append(r)
 
+    # group consecutive hours of the same fault together
+    grouped = {}
+    for (bid, atype, ts), rs in faults.items():
+        grouped.setdefault((bid, atype), []).append(rs)
+    episodes = []
+    for (bid, atype), runs in grouped.items():
+        runs.sort(key=lambda rs: rs[0]["timestamp"])
+        cur = []
+        for rs in runs:
+            if cur and (datetime.fromisoformat(rs[0]["timestamp"]) -
+                        datetime.fromisoformat(cur[-1][-1]["timestamp"])).total_seconds() > 3600:
+                episodes.append((bid, atype, cur))
+                cur = []
+            cur.append(rs)
+        if cur:
+            episodes.append((bid, atype, cur))
+
+    want = {"leak": {"LEAK"}, "leak_slow": {"LEAK"}, "burst": {"BURST"}, "overflow": {"TANK_OVERFLOW"}}
     print(f"rows={len(rows)}  alerts={len(alerts)}\n")
-    print("planted anomaly -> caught?")
-    want = {"leak": {"LEAK"}, "burst": {"BURST"}, "overflow": {"TANK_OVERFLOW"}}
-    for (bid, atype), rs in sorted(planted.items()):
-        hit = [a for a in alerts if a["building_id"] == bid and a["type"] in want[atype]]
-        print(f"  {bid} {atype:9s} {len(rs):3d}h planted -> {len(hit)} alert(s)  {'CAUGHT' if hit else 'MISSED'}")
-        for a in hit[:2]:
-            print(f"        {a['start']}  {a['detail'][:90]}")
+    print(f"PLANTED FAULTS ({len(episodes)} episodes)")
+    caught = 0
+    for bid, atype, runs in sorted(episodes, key=lambda e: e[2][0][0]["timestamp"]):
+        first = runs[0][0]
+        hours = sum(len(r) for r in runs)
+        hit = [a for a in alerts if a["building_id"] == bid and a["type"] in want[atype]
+               and abs((datetime.fromisoformat(a["start"]) -
+                        datetime.fromisoformat(first["timestamp"])).total_seconds()) < 40 * 3600]
+        if hit:
+            caught += 1
+        print(f"  {bid} {atype:9s} {first['timestamp'][:16]} {hours:3d}h -> "
+              f"{'CAUGHT' if hit else 'MISSED'}" + (f" ({hit[0]['type']}, {hit[0]['hours']}h)" if hit else ""))
+    print(f"  score: {caught}/{len(episodes)} caught\n")
 
-    clean = {b['id'] for b in BUILDINGS} - {p[0] for p in PLANTED}
-    fp = [a for a in alerts if a["building_id"] in clean]
-    print(f"\nfalse positives on the clean buildings: {len(fp)}")
-    for a in fp[:5]:
-        print(f"        {a['building_id']} {a['type']} {a['start']} ({a['hours']}h)")
+    silent = 0
+    for bid, day, hour, dur, atype in DECOYS:
+        t = START + timedelta(days=day, hours=hour)
+        window = [a for a in alerts if a["building_id"] == bid
+                  and abs((datetime.fromisoformat(a["start"]) - t).total_seconds()) < dur * 3600]
+        if window:
+            print(f"  decoy {bid} {atype:11s} {t.isoformat()[:16]} -> ALERTED as {window[0]['type']} (false positive)")
+        else:
+            silent += 1
+            print(f"  decoy {bid} {atype:11s} {t.isoformat()[:16]} -> correctly silent")
+    print(f"  decoys: {silent}/{len(DECOYS)} correctly silent\n")
+
+    matched = 0
+    for a in alerts:
+        t = datetime.fromisoformat(a["start"])
+        if any(a["building_id"] == bid and a["type"] in want[atype]
+               and any(abs((t - datetime.fromisoformat(rs[0]["timestamp"])).total_seconds()) < 40 * 3600
+                       for rs in runs)
+               for bid, atype, runs in episodes):
+            matched += 1
+    print(f"  false positives (alerts not on a planted fault): {len(alerts) - matched} of {len(alerts)}")
 
     print("\nforecast, next 7 days, BLD-C:")
     for row in forecast(rows, "BLD-C"):

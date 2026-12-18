@@ -1,40 +1,57 @@
-# PS03 - water simulator + leak detector
+# Simulator and detector
 
-`python3 simulator.py` - no pip install, pure standard library. Runs in under a second.
+`python3 simulator.py` runs in under a second with no pip install. Pure standard library.
 
-Outputs:
-- `readings.csv` - 30 days x 24 h x 6 buildings = 4320 rows. Columns: timestamp, building_id, building_name, flow_lph, tank_level_pct, hour, weekday, planted_anomaly (truth label, drop this before feeding the detector in production).
-- `alerts.json` - what the detector found.
+Outputs `readings.csv` and `alerts.json`, then prints the scored summary.
+
+Units are **litres per hour (L/h)** everywhere. No other unit appears in this project.
+
+## What it generates
+
+30 days x 24 hours x 6 buildings = 4320 readings. Each building has its own occupancy and usage shape: two hostels, two academic blocks, a canteen and a workshop. Flow follows a diurnal curve with morning and evening peaks, plus a weekday/weekend factor. The tank fills overnight at a rate sized to the day's use, with a float valve that tops up a low tank, and is capped at 100%.
+
+Planted into that data:
+
+- **11 fault episodes** - 5 leaks (one 40 hours long), 3 bursts, 3 tank overflows
+- **2 decoys** - a late canteen wash cycle and an exam week. Both are real extra use, not faults. The detector must stay silent on them, otherwise "zero false positives" means nothing.
 
 ## How the detector works
 
-For every hour it compares the meter reading with the **median of the same hour on each of the previous 7 days**. That removes the daily rhythm (morning and evening peaks) and the weekly rhythm (weekends), so what is left is genuinely unusual.
+Two references per hour, and the stricter one wins:
 
-Then three rules:
+1. **Adaptive norm** - median of the same hour on the same day type (weekday or weekend) over the previous 14 days. Matching day type matters: a Saturday is not a quiet Friday.
+2. **Fixed commissioning baseline** - median flow per (day type, hour) over the first 7 clean days. A leak running for weeks slowly becomes part of the adaptive norm; this baseline does not drift, so it keeps a long leak visible.
 
-| Signal | Rule | Why it is defensible |
-|---|---|---|
-| **LEAK** | Between 01:00 and 05:00 the flow sits more than 25% of the building's base demand above its 7-day norm, for 3+ consecutive hours | Minimum night flow is the method real water utilities use: at night legitimate demand is near zero, so any sustained draw is water leaving the system |
-| **BURST** | Flow more than 2x base demand above the 7-day norm, any hour | A burst is a step change, not a drift |
-| **TANK_OVERFLOW** | Tank level at 99%+ for 2+ hours | Inlet still open while full |
+No alert fires in the first 7 days, for any rule. That window is what the baseline is built from.
 
-Run it and you should see 4 planted anomalies caught and 0 false positives on the four clean buildings. That score line at the end of the output is worth showing judges - it says the detector was measured, not just claimed.
+| Type | Rule |
+|---|---|
+| `BURST` | Flow more than 2x base demand above the reference, any hour. Checked first. |
+| `LEAK` | 01:00-05:00, more than 25% of base demand above the reference, 3+ consecutive hours, excluding hours already inside a burst |
+| `TANK_OVERFLOW` | Tank at 99%+ for 2+ consecutive hours |
 
-## Wiring it into the API
+Minimum night flow is the method real water utilities use: at night legitimate demand is near zero, so any sustained draw is water leaving the system.
 
-`generate()` returns plain dicts, so seed them straight into SQLite:
+## Current score
 
-```python
-from simulator import generate, detect
-rows = generate()
-alerts = detect(rows)
+```
+11/11 fault episodes caught
+2/2 decoys correctly silent
+0 false positives out of 14 alerts
 ```
 
-For the live demo, add an endpoint that appends an anomaly to the last N hours and re-runs `detect()` on the tail, so the dashboard shows a new alert within seconds of the button press. That live injection is the moment that wins the room - not a slide.
+That score line is the one to show judges. It is measured, not claimed.
 
-## Honest limits to say out loud if a judge asks
+## Wiring it into the app
+
+`generate()` returns plain dicts, so seed them straight into SQLite. `detect()` returns alerts.
+
+For the live demo, the inject endpoint appends a fault at the simulated clock's hour, re-runs `detect()` on the tail, writes the new alerts and returns them in its own response. The UI renders those immediately. A leak can only be detected between 01:00 and 05:00, so the dashboard also needs a **Jump to 02:00** control or the leak demo will not fire during a midday session.
+
+## Honest limits
 
 - The data is simulated. The detector is not tuned on real meter data.
-- 7-day norm means a leak that starts slowly and builds over weeks can hide inside the baseline. A real deployment would keep a longer reference period.
-- Pressure data would separate a leak from genuine extra use; we only have flow.
-- No seasonality beyond weekday/weekend.
+- Hourly readings are coarse. A ten-minute burst or a tap left running for twenty minutes averages away.
+- Flow alone cannot separate a leak from genuine extra use. Pressure data would.
+- The two-reference design keeps a long leak visible, but a leak that grows over months would still slowly pollute the fixed baseline once the commissioning week is far behind.
+- No seasonality beyond weekday and weekend.
