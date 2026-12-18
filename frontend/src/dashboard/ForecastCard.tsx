@@ -93,7 +93,7 @@ export function ForecastCard() {
     <Card className="flex h-full min-h-0 flex-col">
       <CardHeader className="border-b border-[#E8F2F8]/10 pb-2.5">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-[#2BB3C9]" />
+          <TrendingUp className="h-4 w-4 text-[#8FD0E8]" />
           <div>
             <h3 className="text-sm font-bold text-[#E8F2F8]">7-Day Demand Forecast</h3>
             <p className="text-[11px] text-[#E8F2F8]/55">
@@ -139,7 +139,7 @@ export function ForecastCard() {
               dataKey="band"
               name="Confidence Band"
               stroke="none"
-              fill="#2BB3C9"
+              fill="#8FD0E8"
               fillOpacity={0.18}
             />
             <Line
@@ -154,7 +154,7 @@ export function ForecastCard() {
               type="monotone"
               dataKey="predicted"
               name="Predicted (L)"
-              stroke="#2BB3C9"
+              stroke="#8FD0E8"
               strokeWidth={2.5}
               strokeDasharray="5 4"
               dot={{ r: 3 }}

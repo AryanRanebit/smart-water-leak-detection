@@ -85,7 +85,7 @@ export function AlertFeed({
       <CardContent className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
         {sorted.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[#E8F2F8]/55">
-            <ShieldCheck className="h-8 w-8 text-[#2BB3C9]" />
+            <ShieldCheck className="h-8 w-8 text-[#8FD0E8]" />
             <p className="text-xs font-medium">All campus lines normal. No active alerts.</p>
           </div>
         ) : (

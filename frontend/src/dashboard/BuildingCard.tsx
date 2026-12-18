@@ -8,6 +8,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Badge } from "../components/ui/badge";
+import { CardWave } from "../components/CardWave";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
 import type { AlertItem, BuildingSpec, LiveFrame } from "../three/types";
 
@@ -50,7 +51,7 @@ export function BuildingCard({
     ? "bg-[#FF6B5A]"
     : isWarn
       ? "bg-[#F0B53A]"
-      : "bg-[#2BB3C9]";
+      : "bg-[#8FD0E8]";
 
   // Water fill gradient: depth at the bottom, light at the surface.
   const tankGradient =
@@ -58,7 +59,7 @@ export function BuildingCard({
       ? "linear-gradient(180deg, #F07A63 0%, #FF6B5A 60%, #A32B18 100%)"
       : levelVal >= 95
         ? "linear-gradient(180deg, #F2C14E 0%, #F0B53A 60%, #8F580B 100%)"
-        : "linear-gradient(180deg, #6FD3E6 0%, #4FA8FF 55%, #0B4E8C 100%)";
+        : "linear-gradient(180deg, #D6EFFA 0%, #A8D8E8 55%, #0B4E8C 100%)";
 
   return (
     <Card className="relative flex h-full min-h-0 flex-col justify-between overflow-hidden transition-shadow hover:shadow-[0_6px_18px_rgba(25,32,43,0.09)]">
@@ -84,11 +85,12 @@ export function BuildingCard({
         </Badge>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col justify-between gap-2.5 pl-5 pt-1">
+      <CardWave tone={activeAlert ? "#FF6B5A" : "#8FD0E8"} />
+      <CardContent className="relative flex flex-1 flex-col justify-between gap-2.5 pl-5 pt-1">
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-lg bg-[#E8F2F8]/[0.035] px-2.5 py-2">
             <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
-              <Activity className="h-3 w-3 text-[#2BB3C9]" />
+              <Activity className="h-3 w-3 text-[#8FD0E8]" />
               <span>Inlet Flow ({building.sensors.inlet_flow})</span>
             </div>
             <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#E8F2F8]">
@@ -108,7 +110,7 @@ export function BuildingCard({
 
           <div className="rounded-lg bg-[#E8F2F8]/[0.035] px-2.5 py-2">
             <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
-              <Gauge className="h-3 w-3 text-[#4FA8FF]" />
+              <Gauge className="h-3 w-3 text-[#A8D8E8]" />
               <span>Pressure ({building.sensors.pressure})</span>
             </div>
             <div
@@ -128,7 +130,7 @@ export function BuildingCard({
         <div>
           <div className="mb-1 flex items-center justify-between text-[11px]">
             <span className="flex items-center gap-1 font-semibold text-[#E8F2F8]/70">
-              <Droplets className="h-3.5 w-3.5 text-[#4FA8FF]" />
+              <Droplets className="h-3.5 w-3.5 text-[#A8D8E8]" />
               Tank {building.sensors.level} ({building.tank_capacity_l.toLocaleString()} L)
             </span>
             <span className="font-mono font-bold tabular-nums text-[#E8F2F8]">
@@ -156,8 +158,8 @@ export function BuildingCard({
               {activeAlert.type.toUpperCase()} · {activeAlert.action_taken ?? "Alert active"}
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 font-medium text-[#37C6DE]">
-              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#2BB3C9]" />
+            <span className="flex items-center gap-1.5 font-medium text-[#BFE6F5]">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-[#8FD0E8]" />
               Operating normally
             </span>
           )}

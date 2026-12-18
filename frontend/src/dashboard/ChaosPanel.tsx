@@ -250,7 +250,7 @@ export function ChaosPanel() {
                 onClick={() => void postSim({ speed: s })}
                 className={`rounded px-2 py-0.5 font-mono text-xs font-bold cursor-pointer ${
                   speed === s
-                    ? "bg-[#2BB3C9] text-[#06121A]"
+                    ? "bg-[#8FD0E8] text-[#06121A]"
                     : "text-[#E8F2F8]/70 hover:bg-[#E8F2F8]/10"
                 }`}
               >
@@ -265,7 +265,7 @@ export function ChaosPanel() {
             onClick={() => void postSim({ paused: !paused })}
             className="inline-flex items-center gap-1 rounded-md border border-[#E8F2F8]/18 bg-[#10293A] px-2.5 py-1 text-xs font-semibold text-[#E8F2F8] hover:bg-[#E8F2F8]/[0.10] cursor-pointer disabled:opacity-50"
           >
-            {paused ? <Play className="h-3.5 w-3.5 text-[#2BB3C9]" /> : <Pause className="h-3.5 w-3.5" />}
+            {paused ? <Play className="h-3.5 w-3.5 text-[#8FD0E8]" /> : <Pause className="h-3.5 w-3.5" />}
             <span>{paused ? "Resume" : "Pause"}</span>
           </button>
 

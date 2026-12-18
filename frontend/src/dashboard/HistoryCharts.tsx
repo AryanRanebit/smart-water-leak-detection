@@ -157,7 +157,7 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
               onClick={() => setRange(r)}
               className={`rounded-md px-3 py-1 text-xs font-semibold cursor-pointer ${
                 range === r
-                  ? "bg-[#2BB3C9] text-[#06121A]"
+                  ? "bg-[#8FD0E8] text-[#06121A]"
                   : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
               }`}
             >
@@ -196,8 +196,8 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
                   type="monotone"
                   dataKey="value"
                   name="Flow (L/min)"
-                  stroke="#2BB3C9"
-                  fill="#2BB3C9"
+                  stroke="#8FD0E8"
+                  fill="#8FD0E8"
                   fillOpacity={0.18}
                   strokeWidth={2}
                 />
@@ -232,7 +232,7 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
                   type="monotone"
                   dataKey="value"
                   name="Tank (%)"
-                  stroke="#4FA8FF"
+                  stroke="#A8D8E8"
                   strokeWidth={2}
                   dot={false}
                 />

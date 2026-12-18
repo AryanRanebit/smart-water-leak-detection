@@ -41,7 +41,7 @@ export function DashboardShell({
       <div className="flex items-center justify-between gap-3 border-b border-[#E8F2F8]/10 bg-[#0E2433] px-4 py-2">
         <div className="grid flex-1 grid-cols-4 gap-2.5">
           <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
-            <Waves className="h-4 w-4 text-[#2BB3C9]" />
+            <Waves className="h-4 w-4 text-[#8FD0E8]" />
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Main Trunk (M0)
@@ -53,7 +53,7 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
-            <Droplet className="h-4 w-4 text-[#4FA8FF]" />
+            <Droplet className="h-4 w-4 text-[#A8D8E8]" />
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Zone A / Zone B
@@ -65,7 +65,7 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2 rounded-lg border border-[#E8F2F8]/10 bg-[#10293A] px-3 py-1.5">
-            <Power className={`h-4 w-4 ${frame.pump === "ON" ? "text-[#2BB3C9]" : "text-[#FF6B5A]"}`} />
+            <Power className={`h-4 w-4 ${frame.pump === "ON" ? "text-[#8FD0E8]" : "text-[#FF6B5A]"}`} />
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E8F2F8]/55">
                 Pump P1
@@ -98,7 +98,7 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "overview"
-                ? "bg-[#2BB3C9] text-[#06121A]"
+                ? "bg-[#8FD0E8] text-[#06121A]"
                 : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
@@ -113,7 +113,7 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "trends"
-                ? "bg-[#2BB3C9] text-[#06121A]"
+                ? "bg-[#8FD0E8] text-[#06121A]"
                 : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >
@@ -128,7 +128,7 @@ export function DashboardShell({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
               tab === "insights"
-                ? "bg-[#2BB3C9] text-[#06121A]"
+                ? "bg-[#8FD0E8] text-[#06121A]"
                 : "text-[#E8F2F8]/70 hover:text-[#E8F2F8]"
             }`}
           >

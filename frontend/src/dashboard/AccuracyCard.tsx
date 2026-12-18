@@ -89,8 +89,8 @@ export function AccuracyCard() {
 
       <CardContent className="flex flex-1 min-h-0 flex-col justify-between gap-3 pt-3">
         <div className="grid grid-cols-4 gap-2">
-          <div className="rounded-lg bg-[#2BB3C9]/10 px-2.5 py-2 border border-[#2BB3C9]/25">
-            <div className="text-[10px] font-semibold uppercase text-[#37C6DE]">Precision</div>
+          <div className="rounded-lg bg-[#8FD0E8]/10 px-2.5 py-2 border border-[#8FD0E8]/25">
+            <div className="text-[10px] font-semibold uppercase text-[#BFE6F5]">Precision</div>
             <div className="font-mono text-base font-bold tabular-nums text-[#E8F2F8]">
               {(score.overall.precision * 100).toFixed(1)}%
             </div>
@@ -98,8 +98,8 @@ export function AccuracyCard() {
               Naive {(score.baseline_naive.overall.precision * 100).toFixed(1)}%
             </div>
           </div>
-          <div className="rounded-lg bg-[#2BB3C9]/10 px-2.5 py-2 border border-[#2BB3C9]/25">
-            <div className="text-[10px] font-semibold uppercase text-[#37C6DE]">Recall</div>
+          <div className="rounded-lg bg-[#8FD0E8]/10 px-2.5 py-2 border border-[#8FD0E8]/25">
+            <div className="text-[10px] font-semibold uppercase text-[#BFE6F5]">Recall</div>
             <div className="font-mono text-base font-bold tabular-nums text-[#E8F2F8]">
               {(score.overall.recall * 100).toFixed(1)}%
             </div>
@@ -118,7 +118,7 @@ export function AccuracyCard() {
           </div>
           <div className="rounded-lg bg-[#E8F2F8]/[0.04] px-2.5 py-2 border border-[#E8F2F8]/10">
             <div className="text-[10px] font-semibold uppercase text-[#E8F2F8]/60">Overall F1</div>
-            <div className="font-mono text-base font-bold tabular-nums text-[#2BB3C9]">
+            <div className="font-mono text-base font-bold tabular-nums text-[#8FD0E8]">
               {score.overall.f1.toFixed(3)}
             </div>
             <div className="font-mono text-[10px] text-[#FF6B5A]">
@@ -149,7 +149,7 @@ export function AccuracyCard() {
                     </td>
                     <td className="px-2 py-1.5 text-right">{row.precision.toFixed(3)}</td>
                     <td className="px-2 py-1.5 text-right">{row.recall.toFixed(3)}</td>
-                    <td className="px-2 py-1.5 text-right font-bold text-[#37C6DE]">
+                    <td className="px-2 py-1.5 text-right font-bold text-[#BFE6F5]">
                       {row.f1.toFixed(3)}
                     </td>
                     <td className="px-2 py-1.5 text-right text-[#E8F2F8]/55">

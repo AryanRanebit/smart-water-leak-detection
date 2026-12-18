@@ -131,11 +131,11 @@ export function AlertDetailPanel({
               {detail.litres_lost.toFixed(0)} L
             </div>
           </div>
-          <div className="rounded-lg bg-[#2BB3C9]/10 px-3 py-2 border border-[#2BB3C9]/25">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#37C6DE]">
+          <div className="rounded-lg bg-[#8FD0E8]/10 px-3 py-2 border border-[#8FD0E8]/25">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#BFE6F5]">
               Automatic Action
             </div>
-            <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-[#37C6DE]">
+            <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-[#BFE6F5]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{detail.action_taken ?? "Alert logged"}</span>
             </div>
@@ -179,7 +179,7 @@ export function AlertDetailPanel({
                   type="monotone"
                   dataKey="baseline"
                   name="Baseline"
-                  stroke="#2BB3C9"
+                  stroke="#8FD0E8"
                   strokeDasharray="4 4"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -199,8 +199,8 @@ export function AlertDetailPanel({
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#2BB3C9]/25 bg-[#2BB3C9]/[0.07] p-3">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#37C6DE]">
+          <div className="rounded-lg border border-[#8FD0E8]/25 bg-[#8FD0E8]/[0.07] p-3">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#BFE6F5]">
               <Lightbulb className="h-3.5 w-3.5" />
               <span>Recommended Action</span>
             </div>
