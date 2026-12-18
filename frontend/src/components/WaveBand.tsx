@@ -8,12 +8,12 @@ export function WaveBand() {
   return (
     <div className="wave-band" aria-hidden="true">
       <svg viewBox="0 0 1200 24" preserveAspectRatio="none" className="slow">
-        <path d={bottom} fill="#2C7BE5" opacity="0.55" />
-        <path d={bottom} fill="#2C7BE5" opacity="0.55" transform="translate(1200 0)" />
+        <path d={bottom} fill="#8FD0E8" opacity="0.45" />
+        <path d={bottom} fill="#8FD0E8" opacity="0.45" transform="translate(1200 0)" />
       </svg>
       <svg viewBox="0 0 1200 24" preserveAspectRatio="none">
-        <path d={top} fill="#0A2233" />
-        <path d={top} fill="#0A2233" transform="translate(1200 0)" />
+        <path d={top} fill="#0B1F2E" />
+        <path d={top} fill="#0B1F2E" transform="translate(1200 0)" />
       </svg>
     </div>
   );
