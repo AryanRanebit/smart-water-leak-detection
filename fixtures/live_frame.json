@@ -1,0 +1,364 @@
+{
+  "sim_time": "2026-12-18T02:35:00Z",
+  "speed": 12,
+  "sensors": {
+    "M0": {
+      "sensor_id": "M0",
+      "type": "flow",
+      "node": "pump_p1",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 103.4,
+      "unit": "L/min",
+      "pressure_bar": 3.1,
+      "valve": "OPEN",
+      "battery": 100
+    },
+    "Z1": {
+      "sensor_id": "Z1",
+      "type": "flow",
+      "node": "zone_a_meter",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 70.9,
+      "unit": "L/min",
+      "pressure_bar": 2.75,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "Z2": {
+      "sensor_id": "Z2",
+      "type": "flow",
+      "node": "zone_b_meter",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 32.5,
+      "unit": "L/min",
+      "pressure_bar": 2.85,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "B1": {
+      "sensor_id": "B1",
+      "type": "flow",
+      "node": "hostel_a_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 28.4,
+      "unit": "L/min",
+      "pressure_bar": 2.5,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "C1": {
+      "sensor_id": "C1",
+      "type": "flow",
+      "node": "hostel_a_outlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 3.2,
+      "unit": "L/min",
+      "pressure_bar": 1.8,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "L1": {
+      "sensor_id": "L1",
+      "type": "level",
+      "node": "hostel_a_tank",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 74.5,
+      "unit": "%",
+      "pressure_bar": null,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "PR1": {
+      "sensor_id": "PR1",
+      "type": "pressure",
+      "node": "hostel_a_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 2.5,
+      "unit": "bar",
+      "pressure_bar": 2.5,
+      "valve": "OPEN",
+      "battery": 97
+    },
+    "B2": {
+      "sensor_id": "B2",
+      "type": "flow",
+      "node": "hostel_b_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 0.0,
+      "unit": "L/min",
+      "pressure_bar": 0.4,
+      "valve": "CLOSED",
+      "battery": 98
+    },
+    "C2": {
+      "sensor_id": "C2",
+      "type": "flow",
+      "node": "hostel_b_outlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 2.9,
+      "unit": "L/min",
+      "pressure_bar": 1.7,
+      "valve": "CLOSED",
+      "battery": 98
+    },
+    "L2": {
+      "sensor_id": "L2",
+      "type": "level",
+      "node": "hostel_b_tank",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 68.0,
+      "unit": "%",
+      "pressure_bar": null,
+      "valve": "CLOSED",
+      "battery": 99
+    },
+    "PR2": {
+      "sensor_id": "PR2",
+      "type": "pressure",
+      "node": "hostel_b_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 0.4,
+      "unit": "bar",
+      "pressure_bar": 0.4,
+      "valve": "CLOSED",
+      "battery": 97
+    },
+    "B3": {
+      "sensor_id": "B3",
+      "type": "flow",
+      "node": "canteen_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 42.5,
+      "unit": "L/min",
+      "pressure_bar": 2.4,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "C3": {
+      "sensor_id": "C3",
+      "type": "flow",
+      "node": "canteen_outlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 1.5,
+      "unit": "L/min",
+      "pressure_bar": 1.6,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "L3": {
+      "sensor_id": "L3",
+      "type": "level",
+      "node": "canteen_tank",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 63.0,
+      "unit": "%",
+      "pressure_bar": null,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "PR3": {
+      "sensor_id": "PR3",
+      "type": "pressure",
+      "node": "canteen_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 2.4,
+      "unit": "bar",
+      "pressure_bar": 2.4,
+      "valve": "OPEN",
+      "battery": 97
+    },
+    "B4": {
+      "sensor_id": "B4",
+      "type": "flow",
+      "node": "academic_1_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 18.0,
+      "unit": "L/min",
+      "pressure_bar": 2.6,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "C4": {
+      "sensor_id": "C4",
+      "type": "flow",
+      "node": "academic_1_outlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 0.5,
+      "unit": "L/min",
+      "pressure_bar": 1.9,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "L4": {
+      "sensor_id": "L4",
+      "type": "level",
+      "node": "academic_1_tank",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 82.0,
+      "unit": "%",
+      "pressure_bar": null,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "PR4": {
+      "sensor_id": "PR4",
+      "type": "pressure",
+      "node": "academic_1_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 2.6,
+      "unit": "bar",
+      "pressure_bar": 2.6,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "B5": {
+      "sensor_id": "B5",
+      "type": "flow",
+      "node": "academic_2_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 14.5,
+      "unit": "L/min",
+      "pressure_bar": 2.5,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "C5": {
+      "sensor_id": "C5",
+      "type": "flow",
+      "node": "academic_2_outlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 0.4,
+      "unit": "L/min",
+      "pressure_bar": 1.85,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "L5": {
+      "sensor_id": "L5",
+      "type": "level",
+      "node": "academic_2_tank",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 86.0,
+      "unit": "%",
+      "pressure_bar": null,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "PR5": {
+      "sensor_id": "PR5",
+      "type": "pressure",
+      "node": "academic_2_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 2.5,
+      "unit": "bar",
+      "pressure_bar": 2.5,
+      "valve": "OPEN",
+      "battery": 98
+    },
+    "B6": {
+      "sensor_id": "B6",
+      "type": "flow",
+      "node": "workshop_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 0.0,
+      "unit": "L/min",
+      "pressure_bar": 2.7,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "C6": {
+      "sensor_id": "C6",
+      "type": "flow",
+      "node": "workshop_outlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 0.0,
+      "unit": "L/min",
+      "pressure_bar": 1.9,
+      "valve": "OPEN",
+      "battery": 99
+    },
+    "L6": {
+      "sensor_id": "L6",
+      "type": "level",
+      "node": "workshop_tank",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 95.2,
+      "unit": "%",
+      "pressure_bar": null,
+      "valve": "OPEN",
+      "battery": 100
+    },
+    "PR6": {
+      "sensor_id": "PR6",
+      "type": "pressure",
+      "node": "workshop_inlet",
+      "ts": "2026-12-18T02:35:00Z",
+      "value": 2.7,
+      "unit": "bar",
+      "pressure_bar": 2.7,
+      "valve": "OPEN",
+      "battery": 98
+    }
+  },
+  "valves": {
+    "V-A": "OPEN",
+    "V-B": "OPEN",
+    "V-1": "OPEN",
+    "V-2": "CLOSED",
+    "V-3": "OPEN",
+    "V-4": "OPEN",
+    "V-5": "OPEN",
+    "V-6": "OPEN"
+  },
+  "pump": "ON",
+  "new_alerts": [
+    {
+      "id": "ALT-0001",
+      "type": "burst",
+      "severity": "critical",
+      "location": "PIPE-2",
+      "start": "2026-12-18T02:30:00Z",
+      "duration": 5,
+      "litres_lost": 290.0,
+      "rupees_lost": 7.25,
+      "explanation": "Burst on Hostel B inlet (PIPE-2): flow spiked to 58.0 L/min (3.2x baseline) and pressure dropped 0.9 bar.",
+      "trigger_readings": [
+        {
+          "ts": "2026-12-18T02:25:00Z",
+          "sensor_id": "B2",
+          "value": 18.1,
+          "pressure_bar": 2.4,
+          "baseline": 18.1
+        },
+        {
+          "ts": "2026-12-18T02:30:00Z",
+          "sensor_id": "B2",
+          "value": 58.0,
+          "pressure_bar": 1.5,
+          "baseline": 18.1
+        },
+        {
+          "ts": "2026-12-18T02:30:00Z",
+          "sensor_id": "PR2",
+          "value": 1.5,
+          "pressure_bar": 1.5,
+          "baseline": 2.4
+        }
+      ],
+      "action_taken": "Closed valve V-2 automatically",
+      "status": "mitigated"
+    }
+  ],
+  "new_actions": [
+    {
+      "id": "ACT-0001",
+      "alert_id": "ALT-0001",
+      "ts": "2026-12-18T02:35:00Z",
+      "action_type": "close_valve",
+      "target": "V-2",
+      "new_state": "CLOSED",
+      "reason": "Auto-response R1: burst detected on PIPE-2",
+      "litres_saved": 290.0
+    }
+  ]
+}

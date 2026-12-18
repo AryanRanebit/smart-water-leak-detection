@@ -1,0 +1,36 @@
+{
+  "id": "ALT-0001",
+  "type": "burst",
+  "severity": "critical",
+  "location": "PIPE-2",
+  "start": "2026-12-18T02:30:00Z",
+  "duration": 5,
+  "litres_lost": 290.0,
+  "rupees_lost": 7.25,
+  "explanation": "Burst on Hostel B inlet (PIPE-2): flow spiked to 58.0 L/min (3.2x baseline) and pressure dropped 0.9 bar.",
+  "trigger_readings": [
+    {
+      "ts": "2026-12-18T02:25:00Z",
+      "sensor_id": "B2",
+      "value": 18.1,
+      "pressure_bar": 2.4,
+      "baseline": 18.1
+    },
+    {
+      "ts": "2026-12-18T02:30:00Z",
+      "sensor_id": "B2",
+      "value": 58.0,
+      "pressure_bar": 1.5,
+      "baseline": 18.1
+    },
+    {
+      "ts": "2026-12-18T02:30:00Z",
+      "sensor_id": "PR2",
+      "value": 1.5,
+      "pressure_bar": 1.5,
+      "baseline": 2.4
+    }
+  ],
+  "action_taken": "Closed valve V-2 automatically",
+  "status": "mitigated"
+}

@@ -1,0 +1,691 @@
+{
+  "name": "AquaTwin Campus Water Network",
+  "version": "2.2",
+  "tick_minutes": 5,
+  "tariff_inr_per_kl": 25.0,
+  "pump": {
+    "id": "P1",
+    "name": "Main Booster Pump",
+    "node_id": "pump_p1",
+    "default_state": "ON",
+    "supply_pressure_bar": 3.2,
+    "position": { "x": -16, "y": 0.5, "z": 0 }
+  },
+  "buildings": [
+    {
+      "id": "BLD-1",
+      "name": "Hostel A",
+      "zone": "A",
+      "type": "residential",
+      "occupancy": 140,
+      "tank_capacity_l": 6000,
+      "inlet_node": "hostel_a_inlet",
+      "tank_node": "hostel_a_tank",
+      "outlet_node": "hostel_a_outlet",
+      "inlet_pipe": "PIPE-1",
+      "valve_id": "V-1",
+      "sensors": {
+        "inlet_flow": "B1",
+        "outlet_flow": "C1",
+        "level": "L1",
+        "pressure": "PR1"
+      },
+      "position": { "x": 2, "y": 0, "z": -16 },
+      "dimensions": { "width": 5, "height": 6, "depth": 5 }
+    },
+    {
+      "id": "BLD-2",
+      "name": "Hostel B",
+      "zone": "A",
+      "type": "residential",
+      "occupancy": 120,
+      "tank_capacity_l": 5000,
+      "inlet_node": "hostel_b_inlet",
+      "tank_node": "hostel_b_tank",
+      "outlet_node": "hostel_b_outlet",
+      "inlet_pipe": "PIPE-2",
+      "valve_id": "V-2",
+      "sensors": {
+        "inlet_flow": "B2",
+        "outlet_flow": "C2",
+        "level": "L2",
+        "pressure": "PR2"
+      },
+      "position": { "x": 10, "y": 0, "z": -16 },
+      "dimensions": { "width": 5, "height": 6, "depth": 5 }
+    },
+    {
+      "id": "BLD-3",
+      "name": "Canteen",
+      "zone": "A",
+      "type": "canteen",
+      "occupancy": 160,
+      "tank_capacity_l": 4500,
+      "inlet_node": "canteen_inlet",
+      "tank_node": "canteen_tank",
+      "outlet_node": "canteen_outlet",
+      "inlet_pipe": "PIPE-3",
+      "valve_id": "V-3",
+      "sensors": {
+        "inlet_flow": "B3",
+        "outlet_flow": "C3",
+        "level": "L3",
+        "pressure": "PR3"
+      },
+      "position": { "x": 18, "y": 0, "z": -16 },
+      "dimensions": { "width": 5, "height": 4, "depth": 5 }
+    },
+    {
+      "id": "BLD-4",
+      "name": "Academic 1",
+      "zone": "B",
+      "type": "academic",
+      "occupancy": 280,
+      "tank_capacity_l": 6000,
+      "inlet_node": "academic_1_inlet",
+      "tank_node": "academic_1_tank",
+      "outlet_node": "academic_1_outlet",
+      "inlet_pipe": "PIPE-4",
+      "valve_id": "V-4",
+      "sensors": {
+        "inlet_flow": "B4",
+        "outlet_flow": "C4",
+        "level": "L4",
+        "pressure": "PR4"
+      },
+      "position": { "x": 2, "y": 0, "z": 16 },
+      "dimensions": { "width": 6, "height": 6, "depth": 5 }
+    },
+    {
+      "id": "BLD-5",
+      "name": "Academic 2",
+      "zone": "B",
+      "type": "academic",
+      "occupancy": 220,
+      "tank_capacity_l": 5000,
+      "inlet_node": "academic_2_inlet",
+      "tank_node": "academic_2_tank",
+      "outlet_node": "academic_2_outlet",
+      "inlet_pipe": "PIPE-5",
+      "valve_id": "V-5",
+      "sensors": {
+        "inlet_flow": "B5",
+        "outlet_flow": "C5",
+        "level": "L5",
+        "pressure": "PR5"
+      },
+      "position": { "x": 10, "y": 0, "z": 16 },
+      "dimensions": { "width": 6, "height": 6, "depth": 5 }
+    },
+    {
+      "id": "BLD-6",
+      "name": "Workshop",
+      "zone": "B",
+      "type": "workshop",
+      "occupancy": 60,
+      "tank_capacity_l": 3000,
+      "inlet_node": "workshop_inlet",
+      "tank_node": "workshop_tank",
+      "outlet_node": "workshop_outlet",
+      "inlet_pipe": "PIPE-6",
+      "valve_id": "V-6",
+      "sensors": {
+        "inlet_flow": "B6",
+        "outlet_flow": "C6",
+        "level": "L6",
+        "pressure": "PR6"
+      },
+      "position": { "x": 18, "y": 0, "z": 16 },
+      "dimensions": { "width": 5, "height": 4, "depth": 5 }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "municipal_supply",
+      "name": "Municipal Supply",
+      "kind": "supply",
+      "zone": "trunk",
+      "building_id": null,
+      "building_type": null,
+      "occupancy": null,
+      "tank_capacity_l": null,
+      "position": { "x": -22, "y": 0.3, "z": 0 }
+    },
+    {
+      "id": "pump_p1",
+      "name": "Pump P1 & Main Meter M0",
+      "kind": "pump",
+      "zone": "trunk",
+      "building_id": null,
+      "building_type": null,
+      "occupancy": null,
+      "tank_capacity_l": null,
+      "position": { "x": -16, "y": 0.3, "z": 0 }
+    },
+    {
+      "id": "junction_trunk",
+      "name": "Trunk Split Junction",
+      "kind": "junction",
+      "zone": "trunk",
+      "building_id": null,
+      "building_type": null,
+      "occupancy": null,
+      "tank_capacity_l": null,
+      "position": { "x": -8, "y": 0.3, "z": 0 }
+    },
+    {
+      "id": "zone_a_meter",
+      "name": "Zone A Header (V-A / Z1)",
+      "kind": "zone_meter",
+      "zone": "A",
+      "building_id": null,
+      "building_type": null,
+      "occupancy": null,
+      "tank_capacity_l": null,
+      "position": { "x": -4, "y": 0.3, "z": -9 }
+    },
+    {
+      "id": "zone_b_meter",
+      "name": "Zone B Header (V-B / Z2)",
+      "kind": "zone_meter",
+      "zone": "B",
+      "building_id": null,
+      "building_type": null,
+      "occupancy": null,
+      "tank_capacity_l": null,
+      "position": { "x": -4, "y": 0.3, "z": 9 }
+    },
+    {
+      "id": "hostel_a_inlet",
+      "name": "Hostel A Inlet",
+      "kind": "inlet",
+      "zone": "A",
+      "building_id": "BLD-1",
+      "building_type": "residential",
+      "occupancy": 140,
+      "tank_capacity_l": null,
+      "position": { "x": 2, "y": 0.3, "z": -12 }
+    },
+    {
+      "id": "hostel_a_tank",
+      "name": "Tank 1 (Hostel A)",
+      "kind": "tank",
+      "zone": "A",
+      "building_id": "BLD-1",
+      "building_type": "residential",
+      "occupancy": 140,
+      "tank_capacity_l": 6000,
+      "position": { "x": 2, "y": 7.0, "z": -16 }
+    },
+    {
+      "id": "hostel_a_outlet",
+      "name": "Hostel A Outlet",
+      "kind": "building",
+      "zone": "A",
+      "building_id": "BLD-1",
+      "building_type": "residential",
+      "occupancy": 140,
+      "tank_capacity_l": null,
+      "position": { "x": 2, "y": 0.3, "z": -16 }
+    },
+    {
+      "id": "hostel_b_inlet",
+      "name": "Hostel B Inlet",
+      "kind": "inlet",
+      "zone": "A",
+      "building_id": "BLD-2",
+      "building_type": "residential",
+      "occupancy": 120,
+      "tank_capacity_l": null,
+      "position": { "x": 10, "y": 0.3, "z": -12 }
+    },
+    {
+      "id": "hostel_b_tank",
+      "name": "Tank 2 (Hostel B)",
+      "kind": "tank",
+      "zone": "A",
+      "building_id": "BLD-2",
+      "building_type": "residential",
+      "occupancy": 120,
+      "tank_capacity_l": 5000,
+      "position": { "x": 10, "y": 7.0, "z": -16 }
+    },
+    {
+      "id": "hostel_b_outlet",
+      "name": "Hostel B Outlet",
+      "kind": "building",
+      "zone": "A",
+      "building_id": "BLD-2",
+      "building_type": "residential",
+      "occupancy": 120,
+      "tank_capacity_l": null,
+      "position": { "x": 10, "y": 0.3, "z": -16 }
+    },
+    {
+      "id": "canteen_inlet",
+      "name": "Canteen Inlet",
+      "kind": "inlet",
+      "zone": "A",
+      "building_id": "BLD-3",
+      "building_type": "canteen",
+      "occupancy": 160,
+      "tank_capacity_l": null,
+      "position": { "x": 18, "y": 0.3, "z": -12 }
+    },
+    {
+      "id": "canteen_tank",
+      "name": "Tank 3 (Canteen)",
+      "kind": "tank",
+      "zone": "A",
+      "building_id": "BLD-3",
+      "building_type": "canteen",
+      "occupancy": 160,
+      "tank_capacity_l": 4500,
+      "position": { "x": 18, "y": 5.0, "z": -16 }
+    },
+    {
+      "id": "canteen_outlet",
+      "name": "Canteen Outlet",
+      "kind": "building",
+      "zone": "A",
+      "building_id": "BLD-3",
+      "building_type": "canteen",
+      "occupancy": 160,
+      "tank_capacity_l": null,
+      "position": { "x": 18, "y": 0.3, "z": -16 }
+    },
+    {
+      "id": "academic_1_inlet",
+      "name": "Academic 1 Inlet",
+      "kind": "inlet",
+      "zone": "B",
+      "building_id": "BLD-4",
+      "building_type": "academic",
+      "occupancy": 280,
+      "tank_capacity_l": null,
+      "position": { "x": 2, "y": 0.3, "z": 12 }
+    },
+    {
+      "id": "academic_1_tank",
+      "name": "Tank 4 (Academic 1)",
+      "kind": "tank",
+      "zone": "B",
+      "building_id": "BLD-4",
+      "building_type": "academic",
+      "occupancy": 280,
+      "tank_capacity_l": 6000,
+      "position": { "x": 2, "y": 7.0, "z": 16 }
+    },
+    {
+      "id": "academic_1_outlet",
+      "name": "Academic 1 Outlet",
+      "kind": "building",
+      "zone": "B",
+      "building_id": "BLD-4",
+      "building_type": "academic",
+      "occupancy": 280,
+      "tank_capacity_l": null,
+      "position": { "x": 2, "y": 0.3, "z": 16 }
+    },
+    {
+      "id": "academic_2_inlet",
+      "name": "Academic 2 Inlet",
+      "kind": "inlet",
+      "zone": "B",
+      "building_id": "BLD-5",
+      "building_type": "academic",
+      "occupancy": 220,
+      "tank_capacity_l": null,
+      "position": { "x": 10, "y": 0.3, "z": 12 }
+    },
+    {
+      "id": "academic_2_tank",
+      "name": "Tank 5 (Academic 2)",
+      "kind": "tank",
+      "zone": "B",
+      "building_id": "BLD-5",
+      "building_type": "academic",
+      "occupancy": 220,
+      "tank_capacity_l": 5000,
+      "position": { "x": 10, "y": 7.0, "z": 16 }
+    },
+    {
+      "id": "academic_2_outlet",
+      "name": "Academic 2 Outlet",
+      "kind": "building",
+      "zone": "B",
+      "building_id": "BLD-5",
+      "building_type": "academic",
+      "occupancy": 220,
+      "tank_capacity_l": null,
+      "position": { "x": 10, "y": 0.3, "z": 16 }
+    },
+    {
+      "id": "workshop_inlet",
+      "name": "Workshop Inlet",
+      "kind": "inlet",
+      "zone": "B",
+      "building_id": "BLD-6",
+      "building_type": "workshop",
+      "occupancy": 60,
+      "tank_capacity_l": null,
+      "position": { "x": 18, "y": 0.3, "z": 12 }
+    },
+    {
+      "id": "workshop_tank",
+      "name": "Tank 6 (Workshop)",
+      "kind": "tank",
+      "zone": "B",
+      "building_id": "BLD-6",
+      "building_type": "workshop",
+      "occupancy": 60,
+      "tank_capacity_l": 3000,
+      "position": { "x": 18, "y": 5.0, "z": 16 }
+    },
+    {
+      "id": "workshop_outlet",
+      "name": "Workshop Outlet",
+      "kind": "building",
+      "zone": "B",
+      "building_id": "BLD-6",
+      "building_type": "workshop",
+      "occupancy": 60,
+      "tank_capacity_l": null,
+      "position": { "x": 18, "y": 0.3, "z": 16 }
+    }
+  ],
+  "pipes": [
+    {
+      "id": "T1",
+      "name": "Trunk Pipe T1",
+      "from": "pump_p1",
+      "to": "junction_trunk",
+      "zone": "trunk",
+      "level": "trunk",
+      "diameter_mm": 100,
+      "length_m": 40,
+      "k": 0.00001,
+      "valve_id": null,
+      "upstream_sensor": "M0",
+      "downstream_sensor": null,
+      "waypoints": [
+        [-22, 0.3, 0],
+        [-16, 0.3, 0],
+        [-8, 0.3, 0]
+      ]
+    },
+    {
+      "id": "ZA",
+      "name": "Zone A Main Pipe",
+      "from": "junction_trunk",
+      "to": "zone_a_meter",
+      "zone": "A",
+      "level": "zone",
+      "diameter_mm": 75,
+      "length_m": 80,
+      "k": 0.00005,
+      "valve_id": "V-A",
+      "upstream_sensor": "Z1",
+      "downstream_sensor": null,
+      "waypoints": [
+        [-8, 0.3, 0],
+        [-8, 0.3, -9],
+        [-4, 0.3, -9],
+        [2, 0.3, -9],
+        [10, 0.3, -9],
+        [18, 0.3, -9]
+      ]
+    },
+    {
+      "id": "ZB",
+      "name": "Zone B Main Pipe",
+      "from": "junction_trunk",
+      "to": "zone_b_meter",
+      "zone": "B",
+      "level": "zone",
+      "diameter_mm": 75,
+      "length_m": 80,
+      "k": 0.00005,
+      "valve_id": "V-B",
+      "upstream_sensor": "Z2",
+      "downstream_sensor": null,
+      "waypoints": [
+        [-8, 0.3, 0],
+        [-8, 0.3, 9],
+        [-4, 0.3, 9],
+        [2, 0.3, 9],
+        [10, 0.3, 9],
+        [18, 0.3, 9]
+      ]
+    },
+    {
+      "id": "PIPE-1",
+      "name": "Hostel A Inlet Pipe",
+      "from": "zone_a_meter",
+      "to": "hostel_a_tank",
+      "zone": "A",
+      "level": "building_inlet",
+      "diameter_mm": 40,
+      "length_m": 25,
+      "k": 0.00025,
+      "valve_id": "V-1",
+      "upstream_sensor": "B1",
+      "downstream_sensor": "PR1",
+      "waypoints": [
+        [2, 0.3, -9],
+        [2, 0.3, -12],
+        [2, 0.3, -16],
+        [2, 7.0, -16]
+      ]
+    },
+    {
+      "id": "PIPE-2",
+      "name": "Hostel B Inlet Pipe",
+      "from": "zone_a_meter",
+      "to": "hostel_b_tank",
+      "zone": "A",
+      "level": "building_inlet",
+      "diameter_mm": 40,
+      "length_m": 35,
+      "k": 0.00032,
+      "valve_id": "V-2",
+      "upstream_sensor": "B2",
+      "downstream_sensor": "PR2",
+      "waypoints": [
+        [10, 0.3, -9],
+        [10, 0.3, -12],
+        [10, 0.3, -16],
+        [10, 7.0, -16]
+      ]
+    },
+    {
+      "id": "PIPE-3",
+      "name": "Canteen Inlet Pipe",
+      "from": "zone_a_meter",
+      "to": "canteen_tank",
+      "zone": "A",
+      "level": "building_inlet",
+      "diameter_mm": 40,
+      "length_m": 45,
+      "k": 0.00038,
+      "valve_id": "V-3",
+      "upstream_sensor": "B3",
+      "downstream_sensor": "PR3",
+      "waypoints": [
+        [18, 0.3, -9],
+        [18, 0.3, -12],
+        [18, 0.3, -16],
+        [18, 5.0, -16]
+      ]
+    },
+    {
+      "id": "PIPE-4",
+      "name": "Academic 1 Inlet Pipe",
+      "from": "zone_b_meter",
+      "to": "academic_1_tank",
+      "zone": "B",
+      "level": "building_inlet",
+      "diameter_mm": 40,
+      "length_m": 25,
+      "k": 0.00025,
+      "valve_id": "V-4",
+      "upstream_sensor": "B4",
+      "downstream_sensor": "PR4",
+      "waypoints": [
+        [2, 0.3, 9],
+        [2, 0.3, 12],
+        [2, 0.3, 16],
+        [2, 7.0, 16]
+      ]
+    },
+    {
+      "id": "PIPE-5",
+      "name": "Academic 2 Inlet Pipe",
+      "from": "zone_b_meter",
+      "to": "academic_2_tank",
+      "zone": "B",
+      "level": "building_inlet",
+      "diameter_mm": 40,
+      "length_m": 35,
+      "k": 0.00032,
+      "valve_id": "V-5",
+      "upstream_sensor": "B5",
+      "downstream_sensor": "PR5",
+      "waypoints": [
+        [10, 0.3, 9],
+        [10, 0.3, 12],
+        [10, 0.3, 16],
+        [10, 7.0, 16]
+      ]
+    },
+    {
+      "id": "PIPE-6",
+      "name": "Workshop Inlet Pipe",
+      "from": "zone_b_meter",
+      "to": "workshop_tank",
+      "zone": "B",
+      "level": "building_inlet",
+      "diameter_mm": 40,
+      "length_m": 45,
+      "k": 0.00038,
+      "valve_id": "V-6",
+      "upstream_sensor": "B6",
+      "downstream_sensor": "PR6",
+      "waypoints": [
+        [18, 0.3, 9],
+        [18, 0.3, 12],
+        [18, 0.3, 16],
+        [18, 5.0, 16]
+      ]
+    }
+  ],
+  "valves": [
+    {
+      "id": "V-A",
+      "name": "Zone A Isolation Valve",
+      "pipe_id": "ZA",
+      "node_id": "zone_a_meter",
+      "zone": "A",
+      "default_state": "OPEN",
+      "position": { "x": -6, "y": 0.5, "z": -9 }
+    },
+    {
+      "id": "V-B",
+      "name": "Zone B Isolation Valve",
+      "pipe_id": "ZB",
+      "node_id": "zone_b_meter",
+      "zone": "B",
+      "default_state": "OPEN",
+      "position": { "x": -6, "y": 0.5, "z": 9 }
+    },
+    {
+      "id": "V-1",
+      "name": "Hostel A Inlet Valve",
+      "pipe_id": "PIPE-1",
+      "node_id": "hostel_a_inlet",
+      "zone": "A",
+      "default_state": "OPEN",
+      "position": { "x": 2, "y": 0.5, "z": -11 }
+    },
+    {
+      "id": "V-2",
+      "name": "Hostel B Inlet Valve",
+      "pipe_id": "PIPE-2",
+      "node_id": "hostel_b_inlet",
+      "zone": "A",
+      "default_state": "OPEN",
+      "position": { "x": 10, "y": 0.5, "z": -11 }
+    },
+    {
+      "id": "V-3",
+      "name": "Canteen Inlet Valve",
+      "pipe_id": "PIPE-3",
+      "node_id": "canteen_inlet",
+      "zone": "A",
+      "default_state": "OPEN",
+      "position": { "x": 18, "y": 0.5, "z": -11 }
+    },
+    {
+      "id": "V-4",
+      "name": "Academic 1 Inlet Valve",
+      "pipe_id": "PIPE-4",
+      "node_id": "academic_1_inlet",
+      "zone": "B",
+      "default_state": "OPEN",
+      "position": { "x": 2, "y": 0.5, "z": 11 }
+    },
+    {
+      "id": "V-5",
+      "name": "Academic 2 Inlet Valve",
+      "pipe_id": "PIPE-5",
+      "node_id": "academic_2_inlet",
+      "zone": "B",
+      "default_state": "OPEN",
+      "position": { "x": 10, "y": 0.5, "z": 11 }
+    },
+    {
+      "id": "V-6",
+      "name": "Workshop Inlet Valve",
+      "pipe_id": "PIPE-6",
+      "node_id": "workshop_inlet",
+      "zone": "B",
+      "default_state": "OPEN",
+      "position": { "x": 18, "y": 0.5, "z": 11 }
+    }
+  ],
+  "sensors": [
+    { "id": "M0", "type": "flow", "node_id": "pump_p1", "building_id": null, "zone": "trunk", "unit": "L/min", "hardware": "DN50-Flow", "min_range": 0, "max_range": 250 },
+    { "id": "Z1", "type": "flow", "node_id": "zone_a_meter", "building_id": null, "zone": "A", "unit": "L/min", "hardware": "DN50-Flow", "min_range": 0, "max_range": 180 },
+    { "id": "Z2", "type": "flow", "node_id": "zone_b_meter", "building_id": null, "zone": "B", "unit": "L/min", "hardware": "DN50-Flow", "min_range": 0, "max_range": 180 },
+
+    { "id": "B1", "type": "flow", "node_id": "hostel_a_inlet", "building_id": "BLD-1", "zone": "A", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "C1", "type": "flow", "node_id": "hostel_a_outlet", "building_id": "BLD-1", "zone": "A", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "L1", "type": "level", "node_id": "hostel_a_tank", "building_id": "BLD-1", "zone": "A", "unit": "%", "hardware": "JSN-SR04T", "min_range": 0, "max_range": 100 },
+    { "id": "PR1", "type": "pressure", "node_id": "hostel_a_inlet", "building_id": "BLD-1", "zone": "A", "unit": "bar", "hardware": "Analog-PT-1.2MPa", "min_range": 0, "max_range": 12 },
+
+    { "id": "B2", "type": "flow", "node_id": "hostel_b_inlet", "building_id": "BLD-2", "zone": "A", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "C2", "type": "flow", "node_id": "hostel_b_outlet", "building_id": "BLD-2", "zone": "A", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "L2", "type": "level", "node_id": "hostel_b_tank", "building_id": "BLD-2", "zone": "A", "unit": "%", "hardware": "JSN-SR04T", "min_range": 0, "max_range": 100 },
+    { "id": "PR2", "type": "pressure", "node_id": "hostel_b_inlet", "building_id": "BLD-2", "zone": "A", "unit": "bar", "hardware": "Analog-PT-1.2MPa", "min_range": 0, "max_range": 12 },
+
+    { "id": "B3", "type": "flow", "node_id": "canteen_inlet", "building_id": "BLD-3", "zone": "A", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "C3", "type": "flow", "node_id": "canteen_outlet", "building_id": "BLD-3", "zone": "A", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "L3", "type": "level", "node_id": "canteen_tank", "building_id": "BLD-3", "zone": "A", "unit": "%", "hardware": "JSN-SR04T", "min_range": 0, "max_range": 100 },
+    { "id": "PR3", "type": "pressure", "node_id": "canteen_inlet", "building_id": "BLD-3", "zone": "A", "unit": "bar", "hardware": "Analog-PT-1.2MPa", "min_range": 0, "max_range": 12 },
+
+    { "id": "B4", "type": "flow", "node_id": "academic_1_inlet", "building_id": "BLD-4", "zone": "B", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "C4", "type": "flow", "node_id": "academic_1_outlet", "building_id": "BLD-4", "zone": "B", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "L4", "type": "level", "node_id": "academic_1_tank", "building_id": "BLD-4", "zone": "B", "unit": "%", "hardware": "JSN-SR04T", "min_range": 0, "max_range": 100 },
+    { "id": "PR4", "type": "pressure", "node_id": "academic_1_inlet", "building_id": "BLD-4", "zone": "B", "unit": "bar", "hardware": "Analog-PT-1.2MPa", "min_range": 0, "max_range": 12 },
+
+    { "id": "B5", "type": "flow", "node_id": "academic_2_inlet", "building_id": "BLD-5", "zone": "B", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "C5", "type": "flow", "node_id": "academic_2_outlet", "building_id": "BLD-5", "zone": "B", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "L5", "type": "level", "node_id": "academic_2_tank", "building_id": "BLD-5", "zone": "B", "unit": "%", "hardware": "JSN-SR04T", "min_range": 0, "max_range": 100 },
+    { "id": "PR5", "type": "pressure", "node_id": "academic_2_inlet", "building_id": "BLD-5", "zone": "B", "unit": "bar", "hardware": "Analog-PT-1.2MPa", "min_range": 0, "max_range": 12 },
+
+    { "id": "B6", "type": "flow", "node_id": "workshop_inlet", "building_id": "BLD-6", "zone": "B", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "C6", "type": "flow", "node_id": "workshop_outlet", "building_id": "BLD-6", "zone": "B", "unit": "L/min", "hardware": "YF-B5", "min_range": 1, "max_range": 60 },
+    { "id": "L6", "type": "level", "node_id": "workshop_tank", "building_id": "BLD-6", "zone": "B", "unit": "%", "hardware": "JSN-SR04T", "min_range": 0, "max_range": 100 },
+    { "id": "PR6", "type": "pressure", "node_id": "workshop_inlet", "building_id": "BLD-6", "zone": "B", "unit": "bar", "hardware": "Analog-PT-1.2MPa", "min_range": 0, "max_range": 12 }
+  ]
+}
