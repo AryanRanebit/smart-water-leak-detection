@@ -81,13 +81,13 @@ export function AlertDetailPanel({
   const shadeEnd = chartData[chartData.length - 1].time;
 
   return (
-    <Card className="flex h-full min-h-0 flex-col overflow-hidden border-[#19202B]/20">
-      <CardHeader className="border-b border-[#19202B]/10 bg-[#EDE6D8]/60 pb-3">
+    <Card className="flex h-full min-h-0 flex-col overflow-hidden border-[#0A2233]/20">
+      <CardHeader className="border-b border-[#0A2233]/10 bg-[#D3E5EF]/60 pb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <AlertOctagon className="h-5 w-5 shrink-0 text-[#D95338]" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-[#19202B]">
+              <h2 className="text-sm font-bold text-[#0A2233]">
                 Why It Fired · {detail.id}
               </h2>
               <Badge tone={detail.severity === "critical" ? "critical" : "warn"}>
@@ -97,7 +97,7 @@ export function AlertDetailPanel({
                 {detail.status}
               </Badge>
             </div>
-            <p className="text-[11px] font-mono text-[#19202B]/60">
+            <p className="text-[11px] font-mono text-[#0A2233]/60">
               {detail.type} · {detail.location} · {detail.start} ({detail.duration} min)
             </p>
           </div>
@@ -106,7 +106,7 @@ export function AlertDetailPanel({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1.5 text-[#19202B]/60 hover:bg-[#19202B]/10 hover:text-[#19202B] cursor-pointer"
+          className="rounded-lg p-1.5 text-[#0A2233]/60 hover:bg-[#0A2233]/10 hover:text-[#0A2233] cursor-pointer"
           aria-label="Close alert detail"
         >
           <X className="h-4 w-4" />
@@ -123,27 +123,27 @@ export function AlertDetailPanel({
               ₹{detail.rupees_lost.toFixed(2)}
             </div>
           </div>
-          <div className="rounded-lg bg-[#19202B]/[0.04] px-3 py-2 border border-[#19202B]/10">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#19202B]/55">
+          <div className="rounded-lg bg-[#0A2233]/[0.04] px-3 py-2 border border-[#0A2233]/10">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0A2233]/55">
               Water Lost
             </div>
-            <div className="font-mono text-lg font-bold tabular-nums text-[#19202B]">
+            <div className="font-mono text-lg font-bold tabular-nums text-[#0A2233]">
               {detail.litres_lost.toFixed(0)} L
             </div>
           </div>
-          <div className="rounded-lg bg-[#1F8A7E]/10 px-3 py-2 border border-[#1F8A7E]/25">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#16695F]">
+          <div className="rounded-lg bg-[#0B7C8C]/10 px-3 py-2 border border-[#0B7C8C]/25">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#085F6B]">
               Automatic Action
             </div>
-            <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-[#16695F]">
+            <div className="mt-0.5 flex items-center gap-1 text-xs font-bold text-[#085F6B]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{detail.action_taken ?? "Alert logged"}</span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#19202B]/10 bg-white/80 p-3">
-          <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#19202B]/60">
+        <div className="rounded-lg border border-[#0A2233]/10 bg-white/80 p-3">
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#0A2233]/60">
             Triggering Readings (Alert Window Shaded)
           </div>
           <div className="h-44 w-full">
@@ -154,10 +154,10 @@ export function AlertDetailPanel({
                 <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
                 <Tooltip
                   contentStyle={{
-                    background: "#19202B",
+                    background: "#0A2233",
                     border: "none",
                     borderRadius: "8px",
-                    color: "#F6EFE4",
+                    color: "#E6F4FA",
                     fontSize: "12px",
                   }}
                 />
@@ -179,7 +179,7 @@ export function AlertDetailPanel({
                   type="monotone"
                   dataKey="baseline"
                   name="Baseline"
-                  stroke="#1F8A7E"
+                  stroke="#0B7C8C"
                   strokeDasharray="4 4"
                   strokeWidth={2}
                   dot={{ r: 3 }}
@@ -190,21 +190,21 @@ export function AlertDetailPanel({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-[#19202B]/10 bg-[#19202B]/[0.03] p-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#19202B]/55">
+          <div className="rounded-lg border border-[#0A2233]/10 bg-[#0A2233]/[0.03] p-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#0A2233]/55">
               Plain-English Explanation
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-[#19202B]">
+            <p className="mt-1 text-xs leading-relaxed text-[#0A2233]">
               {detail.explanation}
             </p>
           </div>
 
-          <div className="rounded-lg border border-[#1F8A7E]/25 bg-[#1F8A7E]/[0.07] p-3">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#16695F]">
+          <div className="rounded-lg border border-[#0B7C8C]/25 bg-[#0B7C8C]/[0.07] p-3">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#085F6B]">
               <Lightbulb className="h-3.5 w-3.5" />
               <span>Recommended Action</span>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-[#19202B]">
+            <p className="mt-1 text-xs leading-relaxed text-[#0A2233]">
               {getRecommendationForAlert(detail)}
             </p>
           </div>

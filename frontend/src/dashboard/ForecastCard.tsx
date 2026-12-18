@@ -91,12 +91,12 @@ export function ForecastCard() {
 
   return (
     <Card className="flex h-full min-h-0 flex-col">
-      <CardHeader className="border-b border-[#19202B]/10 pb-2.5">
+      <CardHeader className="border-b border-[#0A2233]/10 pb-2.5">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-[#1F8A7E]" />
+          <TrendingUp className="h-4 w-4 text-[#0B7C8C]" />
           <div>
-            <h3 className="text-sm font-bold text-[#19202B]">7-Day Demand Forecast</h3>
-            <p className="text-[11px] text-[#19202B]/55">
+            <h3 className="text-sm font-bold text-[#0A2233]">7-Day Demand Forecast</h3>
+            <p className="text-[11px] text-[#0A2233]/55">
               Actual vs predicted litres/day with ±10% band
             </p>
           </div>
@@ -107,7 +107,7 @@ export function ForecastCard() {
           <select
             value={building}
             onChange={(e) => setBuilding(e.target.value)}
-            className="rounded-md border border-[#19202B]/20 bg-white px-2 py-1 text-xs font-semibold text-[#19202B]"
+            className="rounded-md border border-[#0A2233]/20 bg-white px-2 py-1 text-xs font-semibold text-[#0A2233]"
           >
             <option value="campus">Campus</option>
             {network.buildings.map((b) => (
@@ -127,10 +127,10 @@ export function ForecastCard() {
             <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
             <Tooltip
               contentStyle={{
-                background: "#19202B",
+                background: "#0A2233",
                 border: "none",
                 borderRadius: "8px",
-                color: "#F6EFE4",
+                color: "#E6F4FA",
                 fontSize: "12px",
               }}
             />
@@ -139,14 +139,14 @@ export function ForecastCard() {
               dataKey="band"
               name="Confidence Band"
               stroke="none"
-              fill="#1F8A7E"
+              fill="#0B7C8C"
               fillOpacity={0.18}
             />
             <Line
               type="monotone"
               dataKey="actual"
               name="Actual (L)"
-              stroke="#19202B"
+              stroke="#0A2233"
               strokeWidth={2.5}
               dot={{ r: 3 }}
             />
@@ -154,7 +154,7 @@ export function ForecastCard() {
               type="monotone"
               dataKey="predicted"
               name="Predicted (L)"
-              stroke="#1F8A7E"
+              stroke="#0B7C8C"
               strokeWidth={2.5}
               strokeDasharray="5 4"
               dot={{ r: 3 }}

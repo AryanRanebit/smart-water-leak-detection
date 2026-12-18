@@ -132,13 +132,13 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <div className="flex items-center justify-between rounded-xl border border-[#19202B]/12 bg-[#FBF8F2] px-4 py-2.5">
+      <div className="flex items-center justify-between rounded-xl border border-[#0A2233]/12 bg-[#FFFFFF] px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-[#19202B]">Scope:</span>
+          <span className="text-xs font-bold text-[#0A2233]">Scope:</span>
           <select
             value={target}
             onChange={(e) => setTarget(e.target.value)}
-            className="rounded-lg border border-[#19202B]/20 bg-white px-2.5 py-1 text-xs font-semibold text-[#19202B]"
+            className="rounded-lg border border-[#0A2233]/20 bg-white px-2.5 py-1 text-xs font-semibold text-[#0A2233]"
           >
             <option value="campus">Campus-wide (M0 / Avg Tank)</option>
             {network.buildings.map((b) => (
@@ -149,7 +149,7 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
           </select>
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg bg-[#19202B]/8 p-1">
+        <div className="flex items-center gap-1 rounded-lg bg-[#0A2233]/8 p-1">
           {(["24h", "30d"] as const).map((r) => (
             <button
               key={r}
@@ -157,8 +157,8 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
               onClick={() => setRange(r)}
               className={`rounded-md px-3 py-1 text-xs font-semibold cursor-pointer ${
                 range === r
-                  ? "bg-[#19202B] text-[#F6EFE4]"
-                  : "text-[#19202B]/70 hover:text-[#19202B]"
+                  ? "bg-[#0A2233] text-[#E6F4FA]"
+                  : "text-[#0A2233]/70 hover:text-[#0A2233]"
               }`}
             >
               {r === "24h" ? "Last 24 Hours" : "Last 30 Days"}
@@ -170,10 +170,10 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
       <div className="grid flex-1 min-h-0 grid-rows-2 gap-3">
         <Card className="flex min-h-0 flex-col">
           <CardHeader className="pb-1">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#19202B]/70">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0A2233]/70">
               Flow Rate (L/min) · {selectedBuilding ? selectedBuilding.name : "Campus Main M0"}
             </h3>
-            <span className="font-mono text-[11px] text-[#19202B]/50">
+            <span className="font-mono text-[11px] text-[#0A2233]/50">
               Server-downsampled ({range === "24h" ? "1h" : "1d"})
             </span>
           </CardHeader>
@@ -185,10 +185,10 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
                 <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
                 <Tooltip
                   contentStyle={{
-                    background: "#19202B",
+                    background: "#0A2233",
                     border: "none",
                     borderRadius: "8px",
-                    color: "#F6EFE4",
+                    color: "#E6F4FA",
                     fontSize: "12px",
                   }}
                 />
@@ -196,8 +196,8 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
                   type="monotone"
                   dataKey="value"
                   name="Flow (L/min)"
-                  stroke="#1F8A7E"
-                  fill="#1F8A7E"
+                  stroke="#0B7C8C"
+                  fill="#0B7C8C"
                   fillOpacity={0.18}
                   strokeWidth={2}
                 />
@@ -208,10 +208,10 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
 
         <Card className="flex min-h-0 flex-col">
           <CardHeader className="pb-1">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#19202B]/70">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#0A2233]/70">
               Tank Level (%) · {selectedBuilding ? selectedBuilding.name : "Hostel A Representative (L1)"}
             </h3>
-            <span className="font-mono text-[11px] text-[#19202B]/50">Float valve 80%–95%</span>
+            <span className="font-mono text-[11px] text-[#0A2233]/50">Float valve 80%–95%</span>
           </CardHeader>
           <CardContent className="flex-1 min-h-0 pt-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -221,10 +221,10 @@ export function HistoryCharts({ simTime }: { simTime: string }) {
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#475569" }} />
                 <Tooltip
                   contentStyle={{
-                    background: "#19202B",
+                    background: "#0A2233",
                     border: "none",
                     borderRadius: "8px",
-                    color: "#F6EFE4",
+                    color: "#E6F4FA",
                     fontSize: "12px",
                   }}
                 />
