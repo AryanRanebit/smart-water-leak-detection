@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Box, Cpu, LayoutDashboard, Route } from "lucide-react";
 import rawNetwork from "../../backend/network.json";
 import rawLiveFrame from "../../fixtures/live_frame.json";
+import { WaveBand } from "./components/WaveBand";
 import { ChaosPanel } from "./dashboard/ChaosPanel";
 import { DashboardShell } from "./dashboard/DashboardShell";
 import { startLiveConnection, useLiveSelector } from "./store/liveStore";
@@ -122,6 +123,9 @@ export function App() {
           )}
         </div>
       </header>
+
+      <WaveBand />
+
 
       <main className="relative flex-1 min-h-0 min-w-0 overflow-hidden">
         {surface === "dashboard" ? (

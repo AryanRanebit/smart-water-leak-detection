@@ -41,16 +41,30 @@ body,
 }
 .water-fill > .water-surface {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  background-image: repeating-linear-gradient(
+  inset: 0;
+  background-image: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.75) 0 2px,
-    rgba(255, 255, 255, 0) 2px 16px
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 45%,
+    rgba(255, 255, 255, 0) 90%
   );
-  animation: waterShift 2.6s linear infinite;
+  background-size: 55% 100%;
+  background-repeat: no-repeat;
+  animation: sheen 3.6s ease-in-out infinite;
+}
+.water-fill > .water-cap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -1px;
+  width: 3px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+@keyframes sheen {
+  0%   { background-position: -60% 0; }
+  100% { background-position: 160% 0; }
 }
 .water-track {
   position: relative;
@@ -67,4 +81,70 @@ body,
   bottom: 0;
   width: 1px;
   background: rgba(10, 34, 51, 0.28);
+}
+
+
+/* ---------- motion ---------- */
+@keyframes waveDrift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes surfaceBob {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50%      { transform: translateY(1px); opacity: 1; }
+}
+@keyframes flowDash {
+  from { background-position: 0 0; }
+  to   { background-position: 24px 0; }
+}
+@keyframes flashUp {
+  0%   { background-color: rgba(11, 124, 140, 0.22); }
+  100% { background-color: transparent; }
+}
+@keyframes flashDown {
+  0%   { background-color: rgba(217, 83, 56, 0.20); }
+  100% { background-color: transparent; }
+}
+@keyframes alertIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes dropFall {
+  0%   { transform: translateY(-7px); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translateY(9px); opacity: 0; }
+}
+
+.wave-band {
+  position: relative;
+  height: 24px;
+  overflow: hidden;
+  background: #E6F0F6;
+}
+.wave-band svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  animation: waveDrift 16s linear infinite;
+}
+.wave-band svg.slow {
+  animation-duration: 26s;
+  opacity: 0.45;
+}
+
+.flow-chevrons {
+  background-image: repeating-linear-gradient(90deg, rgba(11,124,140,0.85) 0 6px, rgba(11,124,140,0) 6px 12px);
+  background-size: 24px 100%;
+  animation: flowDash 1.1s linear infinite;
+}
+
+.flash-up   { animation: flashUp 700ms ease-out; }
+.flash-down { animation: flashDown 700ms ease-out; }
+.alert-in   { animation: alertIn 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.drop       { animation: dropFall 2.8s ease-in infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-band svg, .flow-chevrons, .alert-in, .drop { animation: none; }
 }
